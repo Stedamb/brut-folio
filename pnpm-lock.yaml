@@ -6,45 +6,12 @@ settings:
 
 catalogs:
   default:
-    '@payloadcms/db-postgres':
-      specifier: 3.93.0
-      version: 3.93.0
     '@payloadcms/live-preview':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/next':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/plugin-form-builder':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/plugin-mcp':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/richtext-lexical':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/storage-vercel-blob':
-      specifier: 3.93.0
-      version: 3.93.0
-    '@payloadcms/ui':
       specifier: 3.93.0
       version: 3.93.0
     astro:
       specifier: 7.4.12
       version: 7.4.12
-    next:
-      specifier: ~16.4.6
-      version: 16.4.6
-    payload:
-      specifier: 3.93.0
-      version: 3.93.0
-    react:
-      specifier: ~19.3.1
-      version: 19.3.1
-    react-dom:
-      specifier: ~19.3.1
-      version: 19.3.1
 
 overrides:
   '@emnapi/runtime': 1.11.3
@@ -168,9 +135,6 @@ importers:
       tailwindcss:
         specifier: ^4.3.3
         version: 4.3.5
-      three:
-        specifier: ^0.187.0
-        version: 0.187.0
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
@@ -4193,9 +4157,6 @@ packages:
 
   thread-stream@3.2.0:
     resolution: {integrity: sha512-zLBvqpwr4Esa0kRjcrzGU6zL25lePWaCLMx0RQFrmteozIfeNdaMLpG5U7PeHzvlFkAWaRKA9/KVW4F60iB+qw==}
-
-  three@0.187.0:
-    resolution: {integrity: sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==}
 
   throttleit@2.1.0:
     resolution: {integrity: sha512-nt6AMGKW1p/70DF/hGBdJB57B8Tspmbp5gfJ8ilhLnt7kkr2ye7hzD6NVG8GGErk2HWF34igrL2CXmNIkzKqKw==}
@@ -8957,8 +8918,6 @@ snapshots:
   thread-stream@3.2.0:
     dependencies:
       real-require: 0.2.0
-
-  three@0.187.0: {}
 
   throttleit@2.1.0: {}
 

@@ -6,7 +6,7 @@ export const isLocale = (value: string): value is Locale => (locales as readonly
 export interface Strings {
   nav: { work: string; info: string; lab: string; switchLanguage: string };
   titles: { home: string; portfolio: string; info: string; lab: string; notFound: string };
-  lab: { intro: string; open: string };
+  lab: { intro: string; open: string; empty: string };
   home: { allProjects: string; portfolio: string; getInTouch: string; contacts: string };
   project: { discoverMore: string; close: string };
   contact: { email: string; phone: string; writeToMe: string; call: string; instagram: string };
@@ -22,7 +22,7 @@ export const dictionary: Record<Locale, Strings> = {
   it: {
     nav: { work: 'Work', info: 'Info', lab: 'Lab', switchLanguage: 'English' },
     titles: { home: 'Home', portfolio: 'Portfolio', info: 'Contatti', lab: 'Lab', notFound: 'Pagina non trovata' },
-    lab: { intro: 'Esperimenti: idee provate, a volte finite in homepage, a volte rimaste qui.', open: 'Apri' },
+    lab: { intro: 'Esperimenti: idee provate, a volte finite in homepage, a volte rimaste qui.', open: 'Apri', empty: 'Nessun esperimento in corso, per ora.' },
     home: { allProjects: 'Guarda tutti i progetti', portfolio: 'Portfolio', getInTouch: 'Contattami', contacts: 'Contatti' },
     project: { discoverMore: 'Scopri di più', close: 'Chiudi' },
     contact: { email: 'E-mail', phone: 'Telefono', writeToMe: 'Scrivimi', call: 'Chiama', instagram: 'Instagram' },
@@ -45,7 +45,7 @@ export const dictionary: Record<Locale, Strings> = {
   en: {
     nav: { work: 'Work', info: 'Info', lab: 'Lab', switchLanguage: 'Italiano' },
     titles: { home: 'Home', portfolio: 'Portfolio', info: 'Contact', lab: 'Lab', notFound: 'Page not found' },
-    lab: { intro: 'Experiments: ideas tried out, some of which ended up on the homepage, some of which stayed here.', open: 'Open' },
+    lab: { intro: 'Experiments: ideas tried out, some of which ended up on the homepage, some of which stayed here.', open: 'Open', empty: 'No experiments running, for now.' },
     home: { allProjects: 'See all projects', portfolio: 'Portfolio', getInTouch: 'Get in touch', contacts: 'Contact' },
     project: { discoverMore: 'Discover more', close: 'Close' },
     contact: { email: 'E-mail', phone: 'Phone', writeToMe: 'Write to me', call: 'Call', instagram: 'Instagram' },

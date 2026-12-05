@@ -18,6 +18,7 @@ const strings = t(locale);
 <PageLayout title={strings.titles.lab} locale={locale} profile={profile}>
   <main class="container-min pt-4 pb-16 flex flex-col gap-16">
     <p class="max-w-2xl">{strings.lab.intro}</p>
+    {experiments.length === 0 && <p class="text-text/60">{strings.lab.empty}</p>}
     {
       experiments.map((experiment) => (
         <article class="grid gap-6 lg:grid-cols-2 items-center">
