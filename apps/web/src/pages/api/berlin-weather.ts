@@ -8,7 +8,7 @@ import { BERLIN, parseWeather } from '../../lib/berlin-sky';
 const UPSTREAM =
   'https://api.open-meteo.com/v1/forecast' +
   `?latitude=${BERLIN.latitude}&longitude=${BERLIN.longitude}` +
-  '&current=weather_code,cloud_cover,wind_speed_10m&timezone=Europe%2FBerlin';
+  '&current=weather_code,cloud_cover,wind_speed_10m,temperature_2m&timezone=Europe%2FBerlin';
 
 const json = (body: unknown, status: number) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -18,12 +18,13 @@ export const GET: APIRoute = async ({ cache }) => {
     const response = await fetch(UPSTREAM, { signal: AbortSignal.timeout(4000) });
     if (!response.ok) throw new Error(`Open-Meteo responded ${response.status}`);
     const { current } = (await response.json()) as {
-      current?: { weather_code?: unknown; cloud_cover?: unknown; wind_speed_10m?: unknown };
+      current?: { weather_code?: unknown; cloud_cover?: unknown; wind_speed_10m?: unknown; temperature_2m?: unknown };
     };
     const weather = parseWeather({
       weatherCode: current?.weather_code,
       cloudCover: current?.cloud_cover,
       windSpeed: current?.wind_speed_10m,
+      temperature: current?.temperature_2m,
     });
     if (!weather) throw new Error('Open-Meteo returned no current weather');
     cache.set({ maxAge: 15 * 60, swr: 15 * 60 });

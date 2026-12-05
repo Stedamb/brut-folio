@@ -19,6 +19,12 @@ const { hero, marquee, locale } = Astro.props;
        WebGL is unavailable; while hidden it does not load (lazy image, lazy video). -->
   <div class="container-min h-[70vh] lg:h-[80vh] relative lazyload" data-ascii-hero>
     <canvas class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
+    <!-- Berlin's time and weather, filled in by the hero script. -->
+    <p
+      class="absolute top-3 right-0 font-mono text-xs whitespace-pre transition-colors duration-700 pointer-events-none"
+      data-ascii-caption
+      hidden
+    ></p>
     <div class="absolute inset-0" data-ascii-fallback hidden>
       {
         hero?.kind === 'video' ? (
