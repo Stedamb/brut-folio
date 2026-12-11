@@ -7,9 +7,13 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
 import { Images } from './collections/Images'
+import { Letture } from './collections/Letture'
+import { Posts } from './collections/Posts'
 import { Projects } from './collections/Projects'
 import { Users } from './collections/Users'
+import { VideoEntries } from './collections/VideoEntries'
 import { Videos } from './collections/Videos'
+import { Websites } from './collections/Websites'
 import { Profile } from './globals/Profile'
 import { clientUploadAccess, demoGuard } from './plugins/demo-guard'
 import { contactForm, contactRateEndpoint } from './plugins/contact-form'
@@ -37,7 +41,7 @@ export default buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
   },
-  collections: [Users, Projects, Images, Videos],
+  collections: [Users, Projects, VideoEntries, Websites, Posts, Letture, Images, Videos],
   globals: [Profile],
   endpoints: [contactRateEndpoint],
   editor: lexicalEditor(),

@@ -9,6 +9,8 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export const Videos: CollectionConfig = {
   slug: 'videos',
+  // `videos` is the upload collection. The Videos section of the archive is `video-entries`.
+  labels: { singular: 'Video file', plural: 'Video files' },
   admin: { useAsTitle: 'title', defaultColumns: ['title', 'filename', 'mimeType'], group: 'Media' },
   hooks: { afterChange: [purgeMediaChange('videos')], afterDelete: [purgeMediaDelete('videos')] },
   access: {

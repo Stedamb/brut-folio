@@ -70,6 +70,10 @@ export interface Config {
   collections: {
     users: User;
     projects: Project;
+    'video-entries': VideoEntry;
+    websites: Website;
+    posts: Post;
+    letture: Letture;
     images: Image;
     videos: Video;
     forms: Form;
@@ -84,6 +88,10 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
+    'video-entries': VideoEntriesSelect<false> | VideoEntriesSelect<true>;
+    websites: WebsitesSelect<false> | WebsitesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    letture: LettureSelect<false> | LettureSelect<true>;
     images: ImagesSelect<false> | ImagesSelect<true>;
     videos: VideosSelect<false> | VideosSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
@@ -322,6 +330,157 @@ export interface Video {
   focalY?: number | null;
 }
 /**
+ * Short clips and loops are uploaded; long videos are embedded from YouTube or Vimeo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-entries".
+ */
+export interface VideoEntry {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * The date this work is ordered by on the site.
+   */
+  sortDate: string;
+  /**
+   * Where it was filmed, if it matters.
+   */
+  place?: string | null;
+  description?: string | null;
+  source: 'upload' | 'embed';
+  file?: (number | null) | Video;
+  embedUrl?: string | null;
+  /**
+   * Shown until the visitor presses play, so nothing is loaded from YouTube or Vimeo before then.
+   */
+  poster?: (number | null) | Image;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Sites and apps I built, written up as case studies.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "websites".
+ */
+export interface Website {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * The date this work is ordered by on the site.
+   */
+  sortDate: string;
+  /**
+   * Shown next to the title, for example "2023-2026". Free text.
+   */
+  period?: string | null;
+  kind: 'client' | 'personal' | 'side';
+  /**
+   * One line, shown in lists and on the homepage.
+   */
+  summary?: string | null;
+  url: string;
+  /**
+   * Link to the source code, if it is public.
+   */
+  repository?: string | null;
+  cover?: (number | null) | Image;
+  /**
+   * Technologies used. Press Enter after each one.
+   */
+  stack?: string[] | null;
+  /**
+   * What the project had to solve.
+   */
+  challenge?: string | null;
+  /**
+   * The decisions that shaped it: what was built and why.
+   */
+  approach?:
+    | {
+        title: string;
+        body: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Where it stands now.
+   */
+  outcome?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * My own writing, in the language I wrote it in.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * The date this work is ordered by on the site.
+   */
+  sortDate: string;
+  /**
+   * The language this post is written in.
+   */
+  language: 'it' | 'en';
+  /**
+   * A line or two, shown in lists and on the homepage.
+   */
+  excerpt?: string | null;
+  cover?: (number | null) | Image;
+  body: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Other writers’ essays worth reading, with a note on why. The site links to the original.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letture".
+ */
+export interface Letture {
+  id: number;
+  title: string;
+  slug: string;
+  /**
+   * The date this work is ordered by on the site.
+   */
+  sortDate: string;
+  author: string;
+  url: string;
+  /**
+   * Why it matters, in your words.
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "forms".
  */
@@ -460,6 +619,62 @@ export interface PayloadMcpApiKey {
     create?: boolean | null;
     /**
      * Allow clients to update projects.
+     */
+    update?: boolean | null;
+  };
+  videoEntries?: {
+    /**
+     * Allow clients to find video-entries.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create video-entries.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update video-entries.
+     */
+    update?: boolean | null;
+  };
+  websites?: {
+    /**
+     * Allow clients to find websites.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create websites.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update websites.
+     */
+    update?: boolean | null;
+  };
+  posts?: {
+    /**
+     * Allow clients to find posts.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create posts.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update posts.
+     */
+    update?: boolean | null;
+  };
+  letture?: {
+    /**
+     * Allow clients to find letture.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create letture.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update letture.
      */
     update?: boolean | null;
   };
@@ -722,6 +937,83 @@ export interface ProjectsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "video-entries_select".
+ */
+export interface VideoEntriesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  sortDate?: T;
+  place?: T;
+  description?: T;
+  source?: T;
+  file?: T;
+  embedUrl?: T;
+  poster?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "websites_select".
+ */
+export interface WebsitesSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  sortDate?: T;
+  period?: T;
+  kind?: T;
+  summary?: T;
+  url?: T;
+  repository?: T;
+  cover?: T;
+  stack?: T;
+  challenge?: T;
+  approach?:
+    | T
+    | {
+        title?: T;
+        body?: T;
+        id?: T;
+      };
+  outcome?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  sortDate?: T;
+  language?: T;
+  excerpt?: T;
+  cover?: T;
+  body?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "letture_select".
+ */
+export interface LettureSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  sortDate?: T;
+  author?: T;
+  url?: T;
+  note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "images_select".
  */
 export interface ImagesSelect<T extends boolean = true> {
@@ -905,6 +1197,34 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         create?: T;
         update?: T;
       };
+  videoEntries?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  websites?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  posts?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
+  letture?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+      };
   images?:
     | T
     | {
@@ -991,6 +1311,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Who I am: name, bio, homepage hero and contact details.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "profile".
  */
@@ -1076,10 +1398,27 @@ export interface TaskSchedulePublish {
   input: {
     type?: ('publish' | 'unpublish') | null;
     locale?: string | null;
-    doc?: {
-      relationTo: 'projects';
-      value: number | Project;
-    } | null;
+    doc?:
+      | ({
+          relationTo: 'projects';
+          value: number | Project;
+        } | null)
+      | ({
+          relationTo: 'video-entries';
+          value: number | VideoEntry;
+        } | null)
+      | ({
+          relationTo: 'websites';
+          value: number | Website;
+        } | null)
+      | ({
+          relationTo: 'posts';
+          value: number | Post;
+        } | null)
+      | ({
+          relationTo: 'letture';
+          value: number | Letture;
+        } | null);
     global?: 'profile' | null;
     user?:
       | ({

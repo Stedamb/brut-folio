@@ -5,6 +5,7 @@ import * as migration_20261109_201109_mcp from './20261109_201109_mcp';
 import * as migration_20261109_201929_forms from './20261109_201929_forms';
 import * as migration_20261109_224355_mcp_media_from_admin from './20261109_224355_mcp_media_from_admin';
 import * as migration_20261211_110315_photo_series_dates from './20261211_110315_photo_series_dates';
+import * as migration_20261211_111108_archive_collections from './20261211_111108_archive_collections';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261211_110315_photo_series_dates.up,
     down: migration_20261211_110315_photo_series_dates.down,
-    name: '20261211_110315_photo_series_dates'
+    name: '20261211_110315_photo_series_dates',
+  },
+  {
+    up: migration_20261211_111108_archive_collections.up,
+    down: migration_20261211_111108_archive_collections.down,
+    name: '20261211_111108_archive_collections'
   },
 ];

@@ -14,6 +14,11 @@ const OWNER_KEY = 'mcp-test-owner-key'
 const DEMO_KEY = 'mcp-test-demo-key'
 const ALL_TOOLS = {
   projects: { find: true, create: true, update: true },
+  // The plugin keys each tool group by the camel-cased slug.
+  videoEntries: { find: true, create: true, update: true },
+  websites: { find: true, create: true, update: true },
+  posts: { find: true, create: true, update: true },
+  letture: { find: true, create: true, update: true },
   images: { find: true, update: true },
   videos: { find: true, update: true },
   profile: { find: true, update: true },
@@ -147,6 +152,20 @@ describe('tools', () => {
     const names: string[] = res.json.result.tools.map((tool: { name: string }) => tool.name)
     expect(names).toEqual(expect.arrayContaining(['findProjects', 'createProjects', 'updateProjects', 'findProfile', 'updateProfile']))
     expect(names.filter((name) => /delete/i.test(name))).toEqual([])
+    // All five kinds, each with find, create and update.
+    for (const kind of ['Projects', 'VideoEntries', 'Websites', 'Posts', 'Letture']) {
+      expect(names, kind).toEqual(expect.arrayContaining([`find${kind}`, `create${kind}`, `update${kind}`]))
+    }
+  })
+
+  it('creates a post as a draft that purges nothing', async () => {
+    purgeCalls = 0
+    const res = await callTool('createPosts', { title: 'Over MCP', slug: 'post-over-mcp', language: 'it', sortDate: '2024-05-01T00:00:00.000Z', body: { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [] } }, draft: true })
+    expect(res.output, res.text).toContain('created successfully')
+    const live = await payload.find({ collection: 'posts', where: { slug: { equals: 'post-over-mcp' } }, draft: false, overrideAccess: false, limit: 1 })
+    expect(live.docs).toEqual([])
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(purgeCalls).toBe(0)
   })
 
   it('creates a project as a draft: unpublished, visible to the owner, and no purge', async () => {

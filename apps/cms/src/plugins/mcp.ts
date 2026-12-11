@@ -20,26 +20,51 @@ export const mcp = () =>
       projects: {
         enabled: { find: true, create: true, update: true, delete: false },
         description:
-          `A photography/video project shown on the portfolio. ${CONTENT_HINT} ` +
-          'The slug is not localized and must be unique. `items` is an ordered list of photo and video blocks that reference media by id; ' +
-          'the FIRST item is the project cover on the homepage and the portfolio. `order` sorts projects (lower first). Projects have drafts and versions.',
+          `A photo series: a shoot, trip or assignment with its gallery, shown in the Photo series section. ${CONTENT_HINT} ` +
+          'The slug is not localized and must be unique. `sortDate` orders series and is required to publish. ' +
+          '`items` is an ordered list of photo and video blocks that reference media by id; the FIRST item is the cover. `order` sorts the admin list (lower first).',
+      },
+      'video-entries': {
+        enabled: { find: true, create: true, update: true, delete: false },
+        description:
+          `A video in the Videos section. ${CONTENT_HINT} The slug is not localized and must be unique. ` +
+          '`source` is `upload` (set `file` to a video file id from the `videos` collection) or `embed` (set `embedUrl` to a YouTube or Vimeo link and `poster` to an image id); ' +
+          'the side `source` does not select is cleared on save. `sortDate` is required to publish.',
+      },
+      websites: {
+        enabled: { find: true, create: true, update: true, delete: false },
+        description:
+          `A website case study in the Websites section. ${CONTENT_HINT} The slug is not localized and must be unique. ` +
+          '`url` is the live site, `kind` is client, personal or side, `stack` is a list of technologies, `approach` is a list of title and body points, `cover` is an image id. `sortDate` is required to publish.',
+      },
+      posts: {
+        enabled: { find: true, create: true, update: true, delete: false },
+        description:
+          'One of my own written posts. Posts are not localized: `language` (it or en) is the language the post is written in, and the text is stored as is. ' +
+          `The body is rich text (Lexical JSON). The slug must be unique. \`sortDate\` is required to publish. ${CONTENT_HINT}`,
+      },
+      letture: {
+        enabled: { find: true, create: true, update: true, delete: false },
+        description:
+          `Another writer's essay I recommend, in the Letture section: \`title\`, \`author\`, \`url\` of the original and my \`note\` on why it matters. ` +
+          `Never store the original's text. The slug must be unique. \`sortDate\` is required to publish. ${CONTENT_HINT}`,
       },
       images: {
         // Uploads need a file, which MCP tools cannot carry: media is uploaded in the admin.
         enabled: { find: true, create: false, update: true, delete: false },
-        description: `An uploaded photo. Use find to look up ids for project items. ${CONTENT_HINT} The alt text is localized.`,
+        description: `An uploaded photo. Use find to look up ids for series items, website covers, posts and video posters. ${CONTENT_HINT} The alt text is localized.`,
       },
       videos: {
         // Uploads need a file, which MCP tools cannot carry: media is uploaded in the admin.
         enabled: { find: true, create: false, update: true, delete: false },
-        description: `An uploaded video. Use find to look up ids for project items. ${CONTENT_HINT}`,
+        description: `An uploaded video file. Use find to look up the id a video entry's \`file\` or a series item needs. ${CONTENT_HINT}`,
       },
     },
     globals: {
       profile: {
         enabled: { find: true, update: true },
         description:
-          `The photographer's profile: name, role, bio, photo, homepage hero, clients marquee and contact details. ${CONTENT_HINT} Profile has drafts too.`,
+          `My profile: name, role, bio, photo, homepage hero, clients marquee and contact details. ${CONTENT_HINT} Profile has drafts too.`,
       },
     },
     overrideApiKeyCollection: (collection) => ({

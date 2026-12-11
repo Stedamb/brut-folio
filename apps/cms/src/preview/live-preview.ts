@@ -49,4 +49,8 @@ const livePreview = (target: (data: Record<string, unknown>) => string | null): 
 })
 
 export const projectLivePreview = livePreview((data) => (data.id ? `projects/${data.id}` : null))
+export const videoEntryLivePreview = livePreview((data) => (data.id ? `video-entries/${data.id}` : null))
+export const websiteLivePreview = livePreview((data) => (data.id ? `websites/${data.id}` : null))
+export const postLivePreview = livePreview((data) => (data.id ? `posts/${data.id}` : null))
+export const lettureLivePreview = livePreview((data) => (data.id ? `letture/${data.id}` : null))
 export const profileLivePreview = livePreview(() => 'globals/profile')

@@ -8,7 +8,7 @@ import { profileLivePreview } from '../preview/live-preview'
 export const Profile: GlobalConfig = {
   slug: 'profile',
   lockDocuments: false,
-  admin: { livePreview: profileLivePreview },
+  admin: { description: 'Who I am: name, bio, homepage hero and contact details.', livePreview: profileLivePreview },
   hooks: { afterChange: [purgeProfileChange] },
   versions: {
     max: 50,
