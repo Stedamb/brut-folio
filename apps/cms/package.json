@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "record:demo": "playwright test --config playwright.record.config.ts",
     "typecheck": "tsc --noEmit",
+    "import": "NODE_OPTIONS=\"--no-deprecation --import ../../scripts/load-env.mjs\" payload run src/import/run.ts",
     "seed": "pnpm migrate && NODE_OPTIONS=\"--no-deprecation --import ../../scripts/load-env.mjs\" payload run src/seed/run.ts"
   },
   "dependencies": {

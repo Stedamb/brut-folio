@@ -19,12 +19,14 @@ const TIMEOUT_MS = 5000
 
 const unique = (tags: string[]) => [...new Set(tags)]
 
-async function send(payload: Payload, tags: string[]) {
+// Also used by the import script, which has to await the purge itself. Resolves to whether the
+// purge went through; the hooks ignore the result.
+export async function send(payload: Payload, tags: string[]): Promise<boolean> {
   const base = process.env.WEB_URL
   const secret = process.env.REVALIDATE_SECRET
   if (!base || !secret) {
     payload.logger.warn({ msg: 'Cache purge skipped: WEB_URL or REVALIDATE_SECRET is not set', tags })
-    return
+    return false
   }
   const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
   try {
@@ -39,8 +41,10 @@ async function send(payload: Payload, tags: string[]) {
       signal: AbortSignal.timeout(TIMEOUT_MS),
     })
     if (!response.ok) payload.logger.error({ msg: `Cache purge was refused with status ${response.status}`, tags })
+    return response.ok
   } catch (err) {
     payload.logger.error({ err, msg: 'Cache purge failed', tags })
+    return false
   }
 }
 

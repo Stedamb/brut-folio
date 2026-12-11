@@ -154,6 +154,10 @@ describe('seed', () => {
       images: (await payload.count({ collection: 'images', overrideAccess: true })).totalDocs,
       videos: (await payload.count({ collection: 'videos', overrideAccess: true })).totalDocs,
       users: (await payload.count({ collection: 'users', overrideAccess: true })).totalDocs,
+      videoEntries: (await payload.count({ collection: 'video-entries', overrideAccess: true })).totalDocs,
+      websites: (await payload.count({ collection: 'websites', overrideAccess: true })).totalDocs,
+      posts: (await payload.count({ collection: 'posts', overrideAccess: true })).totalDocs,
+      letture: (await payload.count({ collection: 'letture', overrideAccess: true })).totalDocs,
     })
     const before = await count()
     await seed(payload)
@@ -166,5 +170,19 @@ describe('seed', () => {
     expect(profile.name).toBeTruthy()
     const anonymous = await payload.find({ collection: 'projects', where: { slug: { equals: 'sintel' } }, overrideAccess: false })
     expect(anonymous.docs).toHaveLength(1)
+  })
+
+  it('seeds a sample of every new kind, publicly readable, with an embed poster and a post image', async () => {
+    const find = (collection: 'video-entries' | 'websites' | 'posts' | 'letture') =>
+      payload.find({ collection, depth: 1, overrideAccess: false, limit: 20 })
+    const videos = (await payload.find({ collection: 'video-entries', depth: 1, overrideAccess: false, limit: 20 })).docs
+    expect(videos.map((v) => v.source).sort()).toEqual(['embed', 'upload'])
+    const embed = videos.find((v) => v.source === 'embed')
+    expect(embed?.embedUrl).toContain('youtube.com')
+    expect(typeof embed?.poster === 'object' && embed.poster?.id).toBeTruthy()
+    expect((await find('websites')).docs.length).toBeGreaterThanOrEqual(1)
+    const post = (await payload.find({ collection: 'posts', depth: 1, overrideAccess: false })).docs[0]
+    expect(typeof post.cover === 'object' && post.cover?.id).toBeTruthy()
+    expect((await find('letture')).docs.length).toBeGreaterThanOrEqual(1)
   })
 })

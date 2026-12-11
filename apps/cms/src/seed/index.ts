@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import type { Payload } from 'payload'
 
 import type { Image, Video } from '../payload-types'
+import { markdownToPostBody } from '../import/markdown'
 import { seedContactForm } from './contact-form'
 import { sortDateFromPeriod } from './dates'
 import { seedUsers } from './users'
@@ -13,6 +14,9 @@ const mediaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'med
 
 const BLENDER_CREDITS =
   'Clip di esempio © Blender Foundation | studio.blender.org, rilasciate con licenza Creative Commons Attribution 3.0.'
+
+// Blender's Big Buck Bunny trailer, openly licensed, so the sample embed points at a real video.
+const SAMPLE_EMBED_URL = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'
 
 const BLENDER_LINK = (film: string) => ({ label: 'Blender Studio', href: `https://studio.blender.org/films/${film}/` })
 
@@ -246,4 +250,68 @@ export async function seed(payload: Payload): Promise<void> {
 
   // 5. The contact form the info page renders.
   await seedContactForm(payload)
+
+  // 6. Sample content for the four newer kinds, so a fresh clone shows every section. Each
+  // sample is built (media included) only while it is missing, so a re-run adds nothing.
+  type Kind = 'video-entries' | 'websites' | 'posts' | 'letture'
+  const sample = async (collection: Kind, slug: string, build: () => Promise<Record<string, unknown>>) => {
+    const found = await payload.find({ collection, where: { slug: { equals: slug } }, limit: 1, draft: true, depth: 0, overrideAccess: true })
+    if (found.totalDocs > 0) return
+    const data = await build()
+    await payload.create({ collection, data: { slug, _status: 'published', ...data } as never, locale: 'it', overrideAccess: true })
+    log(`seed: created ${collection} ${slug}`)
+  }
+
+  // An uploaded clip: the first clip of the Sintel project above, so no file is added.
+  const sintel = await payload.find({ collection: 'projects', where: { slug: { equals: 'sintel' } }, limit: 1, depth: 0, draft: true, overrideAccess: true })
+  const sintelClip = sintel.docs[0]?.items?.find((item) => item.blockType === 'video')
+  if (sintelClip && sintelClip.blockType === 'video') {
+    await sample('video-entries', 'sample-clip', async () => ({
+      title: 'Clip di esempio',
+      sortDate: '2024-06-01T00:00:00.000Z',
+      description: 'Una clip breve caricata come file. Sostituiscila con le tue riprese.',
+      source: 'upload',
+      file: typeof sintelClip.video === 'object' ? sintelClip.video.id : sintelClip.video,
+    }))
+  }
+  // An embedded video: the poster stands in until the visitor presses play.
+  await sample('video-entries', 'sample-embed', async () => ({
+    title: 'Video incorporato di esempio',
+    sortDate: '2024-03-01T00:00:00.000Z',
+    description: 'Un video lungo incorporato da YouTube: non carica nulla da YouTube finché non si preme play.',
+    source: 'embed',
+    embedUrl: SAMPLE_EMBED_URL,
+    poster: (await upload('images', 'videos/big-buck-bunny/1-poster.jpg', { alt: 'Fotogramma di Big Buck Bunny' }, 'big-buck-bunny-1-poster.jpg')).id,
+  }))
+
+  await sample('websites', 'sample-website', async () => ({
+    title: 'Sito di esempio',
+    kind: 'personal',
+    period: '2023–2024',
+    sortDate: sortDateFromPeriod('2023–2024'),
+    summary: 'Un caso di studio di esempio che mostra come appare un sito web.',
+    url: 'https://example.com',
+    cover: (await upload('images', 'photos/fort.jpg', { alt: 'Forte sull’isola di San Carlos, Venezuela', credit: 'Wilfredor, CC0 1.0, Wikimedia Commons' })).id,
+    stack: ['Astro', 'Payload CMS'],
+    challenge: 'Che problema doveva risolvere il sito.',
+    approach: [{ title: 'Una scelta', body: 'Cosa è stato costruito e perché.' }],
+    outcome: 'A che punto è oggi.',
+  }))
+
+  await sample('posts', 'sample-post', async () => ({
+    title: 'Un post di esempio',
+    language: 'it',
+    sortDate: '2024-05-01T00:00:00.000Z',
+    excerpt: 'Un breve testo di esempio con un’immagine di copertina.',
+    cover: (await upload('images', 'photos/iguana.jpg', { alt: 'Ritratto ravvicinato di una iguana', credit: 'Wilfredor, CC0 1.0, Wikimedia Commons' })).id,
+    body: markdownToPostBody(payload, '## Un titolo\n\nUn paragrafo di **esempio**, da sostituire con i tuoi testi.'),
+  }))
+
+  await sample('letture', 'sample-lettura', async () => ({
+    title: 'Un saggio da leggere',
+    author: 'Autore di esempio',
+    url: 'https://example.com/saggio',
+    sortDate: '2024-02-01T00:00:00.000Z',
+    note: 'Perché vale la pena leggerlo, con le tue parole.',
+  }))
 }
