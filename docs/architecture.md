@@ -22,14 +22,19 @@ flowchart LR
 | `apps/cms` | Payload: admin UI, REST/GraphQL API, MCP endpoint, jobs, migrations, seed. The only thing that talks to the database and the media store. |
 | `apps/web` | The public site. Astro with `output: 'server'` and the Vercel adapter, no UI framework. Reads published content from the CMS over REST. |
 | `packages/shared` | Code both apps must agree on: cache-tag names and the live-preview token (HMAC-SHA256 via Web Crypto, so it runs in Node and at the edge). |
-| `scripts/` | Local tooling: the PGlite server, the dev orchestrator and the env loader. |
+| `scripts/` | Local tooling: the PGlite server, the dev orchestrator, the env loader and the migration check. |
 
 The two apps deploy as two Vercel projects from the same repo and only know each other through `CMS_URL` and `WEB_URL`.
 
 ## Content model
 
-- **Projects** (drafts, autosave, versions, scheduled publish): a title, client, role, date and credits, plus `items`, an ordered list of photo and video blocks that reference media by id. The first item is the cover on the homepage and in the portfolio list. `featured` and `order` decide the homepage and the sort order.
-- **Images** and **Videos**: upload collections. Images get responsive sizes from 640 to 2560 px wide, and videos can carry a WebM and an MP4 file plus a poster. Files live in a public Vercel Blob store and their URLs point straight at the Blob CDN (`disablePayloadAccessControl`), since media is readable by anyone anyway.
+- **Five content kinds**, each with drafts, autosave, versions, scheduled publish, live preview and a required `sortDate` (the date lists and the homepage feed are ordered by). They share one config helper (`apps/cms/src/collections/archive.ts`):
+  - **Photo series** (slug `projects`, kept so history, MCP keys and scheduled jobs stay valid): title, client, role, period (`date`), credits, and `items`, an ordered list of photo and video blocks that reference media by id. The first item is the cover.
+  - **Videos** (slug `video-entries`): a `source` radio, `upload` (a file from the Video files collection) or `embed` (a YouTube or Vimeo link plus a poster). The selected source is authoritative: a hook clears the other side on every save.
+  - **Websites**: case studies with a live link, optional repository, cover, period, kind, stack and challenge, approach and outcome text.
+  - **Posts**: the owner's own writing. One language per post (`language`), not localized, with a Lexical body limited to the nodes the site can render.
+  - **Letture**: another writer's essay: author, link to the original and the owner's localized note. The original text is never stored.
+- **Images** and **Video files** (slug `videos`): upload collections. Images get responsive sizes from 640 to 2560 px wide, and videos can carry a WebM and an MP4 file plus a poster. Files live in a public Vercel Blob store and their URLs point straight at the Blob CDN (`disablePayloadAccessControl`), since media is readable by anyone anyway.
 - **Profile** (a global, with drafts): name, role, bio, portrait, homepage hero, client marquee and contact details.
 - **Forms** and **form submissions**, from `@payloadcms/plugin-form-builder`: the contact form's fields are content too.
 - **Localization**: Italian is the default and English falls back to it. The site serves Italian at `/` and English at `/en`.
@@ -61,12 +66,16 @@ Every page is server-rendered on request and cached on Vercel's CDN through Astr
 
 | Page | Tags |
 | --- | --- |
-| Home | `featured`, `layout`, `locale:<l>`, plus each shown media item |
-| Portfolio | `portfolio`, `layout`, `locale:<l>`, plus media |
-| Project | `project:<id>`, `layout`, `locale:<l>`, plus media |
+| Home | `feed`, `layout`, `locale:<l>`, the doc tag of each feed item, plus media |
+| A section list | `list:<collection>`, `layout`, `locale:<l>`, plus media |
+| A detail page | `<collection>:<id>`, `layout`, `locale:<l>`, plus media |
 | Info | not cached: the contact form carries a fresh signed timestamp |
 
-**Purge on publish.** CMS hooks (`apps/cms/src/hooks/purge.ts`) compute which tags a change affects and call `POST /api/revalidate` on the site (bearer `REVALIDATE_SECRET`), which deletes them with `dangerouslyDeleteByTag`. The tag set is the union of the previous and the new published state, so unpublishing, un-featuring, or moving a photo from one project to another refreshes every page that showed it. Draft saves and autosaves never purge, because visitors never see drafts. The call runs under `waitUntil` with a timeout, so a slow site never slows down a save. The 3-hour `maxAge` is only a safety net for a lost purge.
+**Purge on publish.** CMS hooks (`apps/cms/src/hooks/purge.ts`) compute which tags a change affects and call `POST /api/revalidate` on the site (bearer `REVALIDATE_SECRET`), which deletes them with `dangerouslyDeleteByTag`. The tag set is the union of the previous and the new published state, so unpublishing, or moving a photo from one series to another refreshes every page that showed it. Draft saves and autosaves never purge, because visitors never see drafts. The call runs under `waitUntil` with a timeout, so a slow site never slows down a save. The 3-hour `maxAge` is only a safety net for a lost purge.
+
+## Homepage feed
+
+Below the hero, the homepage lists the newest published items of all five kinds. `apps/web/src/lib/feed.ts` asks each collection for its newest `FEED_SIZE` items in parallel, merges them by `sortDate` and keeps the newest `FEED_SIZE`. Nothing is stored: there is no feed collection. Every publish purges the `feed` tag, so a new item shows up on the next load. Letture items link to the original essay.
 
 ## Homepage hero
 
@@ -110,7 +119,7 @@ Submissions are visible to the owner only. There is no e-mail notification yet.
 
 ## MCP
 
-`@payloadcms/plugin-mcp` serves MCP at `/api/mcp`. API keys live in a collection that only the owner can see or manage, and the endpoint accepts only keys that belong to an owner. Tools: find, create and update for projects; find and update for images, videos and the profile. Delete is not offered, and media is uploaded in the admin, because MCP tools cannot carry a file. Tools run with the key owner's access rules and go through the same hooks, so an MCP publish purges the cache like any other. The tool descriptions ask the client to save drafts, but the plugin publishes when `draft` is left out, so this is a convention, not a guarantee.
+`@payloadcms/plugin-mcp` serves MCP at `/api/mcp`. API keys live in a collection that only the owner can see or manage, and the endpoint accepts only keys that belong to an owner. Tools: find, create and update for photo series, videos, websites, posts and letture; find and update for images, video files and the profile. Delete is not offered, and media is uploaded in the admin, because MCP tools cannot carry a file. Tools run with the key owner's access rules and go through the same hooks, so an MCP publish purges the cache like any other. The tool descriptions ask the client to save drafts, but the plugin publishes when `draft` is left out, so this is a convention, not a guarantee.
 
 ## Environments and secrets
 
@@ -125,7 +134,7 @@ Submissions are visible to the owner only. There is no e-mail notification yet.
 
 | Suite | Where | What it covers |
 | --- | --- | --- |
-| Integration (Vitest) | `apps/cms/tests/int` | Payload against real Postgres in its own schema: roles, the demo guard, purge tag sets, live-preview tokens, scheduled publish, MCP access, contact-form endpoints, the seed guard |
+| Integration (Vitest) | `apps/cms/tests/int` | Payload against real Postgres in its own schema: roles, the demo guard, purge tag sets (per collection), the four new kinds, live-preview tokens, scheduled publish, MCP access, contact-form endpoints, the seed guard |
 | Unit (Vitest) | `apps/web/tests`, `packages/shared` | mappers, i18n, cache tags, the form guard, preview routing, idempotent page scripts, the preview token |
 | End to end (Playwright) | `apps/cms/tests/e2e` | the whole stack on spare ports with a throwaway database: the demo cannot save, live preview shows unsaved edits while the public page does not change, an owner publish reaches the site, the one-command setup serves the seeded pages |
 

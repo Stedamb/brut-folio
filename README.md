@@ -1,11 +1,11 @@
 # brut-folio
 
-A photography portfolio built with [Payload CMS](https://payloadcms.com) and [Astro](https://astro.build). It is the owner's real site, and it doubles as a worked example of what Payload can do for a small editorial site:
+A personal archive of everything its owner makes and writes, built with [Payload CMS](https://payloadcms.com) and [Astro](https://astro.build). It has five sections of equal weight: **photo series**, **videos**, **websites** (case studies), **posts** (his own writing) and **Letture** (credited links to essays by other writers, with a note on why they matter). The homepage keeps the Berlin hero, with a feed of the newest items of every kind below it. The admin gives every kind the same editing tools, which are also what the public demo login lets visitors try:
 
 - **Live preview**: the admin shows the public page next to the form and updates it as you type, without saving.
-- **Drafts, autosave and versions**: projects and the profile stay drafts until published, with a version history.
-- **Scheduled publishing**: pick a date and a project goes live on its own.
-- **Localization**: Italian (default, at `/`) and English (at `/en`), with English falling back to Italian.
+- **Drafts, autosave and versions**: every kind stays a draft until published, with a version history.
+- **Scheduled publishing**: pick a date and an item goes live on its own.
+- **Localization**: Italian (default, at `/`) and English (at `/en`), with English falling back to Italian. A post is the exception: it keeps the language it was written in, and shows in both versions of the site with an IT or EN tag.
 - **Form builder**: the contact form is a Payload form, and submissions are stored in the CMS.
 - **MCP**: an MCP endpoint lets an AI client such as Claude Code read content and draft changes.
 
@@ -15,7 +15,7 @@ The public site is plain Astro with no UI framework: server-rendered pages, cach
 
 <video src="docs/media/editing-demo.webm" controls muted width="800"></video>
 
-If the video does not play in your viewer, open [docs/media/editing-demo.webm](docs/media/editing-demo.webm). It shows editing a project, autosave, version history and the schedule dialog, which the demo account cannot use.
+If the video does not play in your viewer, open [docs/media/editing-demo.webm](docs/media/editing-demo.webm). It shows editing a photo series, autosave, version history and the schedule dialog, which the demo account cannot use.
 
 ## Architecture
 
@@ -55,17 +55,17 @@ Open https://minimal-portfolio-cms.vercel.app/admin and sign in with:
 - Email: `<demo email>`
 - Password: `<demo password>`
 
-The demo account can explore the whole admin, open any project, edit fields and use live preview. It never saves or uploads anything: Save and Publish show a notice, autosave is rejected silently, and a reload brings back the original content. Users, form submissions and API keys are hidden from it, and the schedule control is visible but disabled.
+The demo account can explore the whole admin, open any item of any kind, edit fields and use live preview. It never saves or uploads anything: Save and Publish show a notice, autosave is rejected silently, and a reload brings back the original content. Users, form submissions and API keys are hidden from it, and the schedule control is visible but disabled.
 
 ## Live preview
 
-Open a project (or the Profile) in the admin and click Live Preview. Type in a field and the preview pane re-renders the real page, in the language you are editing, from the unsaved form state. Mobile, tablet and desktop widths are available. The public site is not touched: visitors keep seeing the published version. It works for the demo account too, since nothing needs to be saved.
+Open any item (a photo series, video, website, post or reading) or the Profile in the admin and click Live Preview. Type in a field and the preview pane re-renders the real page, in the language you are editing, from the unsaved form state. Mobile, tablet and desktop widths are available. The public site is not touched: visitors keep seeing the published version. It works for the demo account too, since nothing needs to be saved.
 
 The preview pane is an iframe of a `web` route (`/preview/...`). Its URL carries a token, signed with `PREVIEW_SECRET`, for exactly that document and locale, so `web` needs no admin cookies.
 
 ## Connect Claude Code over MCP
 
-The CMS serves MCP at `/api/mcp` (through `@payloadcms/plugin-mcp`). Clients can find, create and update projects and the profile, and edit the details of uploaded images and videos (new media is uploaded in the admin). Nothing can be deleted. Tools run with the key owner's access rules. The tool descriptions ask the client to save drafts (`draft: true`) so the owner reviews changes before publishing, but a client that leaves it out publishes directly: only tick the tools you trust the client with.
+The CMS serves MCP at `/api/mcp` (through `@payloadcms/plugin-mcp`). Clients can find, create and update photo series, videos, websites, posts, letture and the profile, and edit the details of uploaded images and videos (new media is uploaded in the admin). Nothing can be deleted. Tools run with the key owner's access rules. The tool descriptions ask the client to save drafts (`draft: true`) so the owner reviews changes before publishing, but a client that leaves it out publishes directly: only tick the tools you trust the client with.
 
 API keys are created by the owner in the admin (the MCP API Keys collection, visible to the owner only). Each key has per-tool checkboxes, which are off by default: tick only what the client needs.
 
@@ -93,12 +93,25 @@ With no `.env`, the scripts use `.env.example`; copy it to `.env` to change valu
 
 If every local page takes about 8 seconds, check that `/etc/hosts` has a plain `127.0.0.1 localhost` line: when `localhost` is slow to resolve, the site's requests to the CMS hit their 8-second timeout. If you would rather use a real Postgres, `docker compose up -d` serves Postgres 17 on the same URL, and `pnpm dev:apps` starts the apps without PGlite.
 
+### Content kinds and importing existing work
+
+| Kind | Admin | Public address (it / en) |
+| --- | --- | --- |
+| Photo series (slug `projects`) | Archivio | `/foto` / `/en/photos` |
+| Videos (slug `video-entries`; the files are "Video files" under Media) | Archivio | `/video` / `/en/videos` |
+| Websites | Archivio | `/siti` / `/en/websites` |
+| Posts | Archivio | `/blog` / `/en/blog` |
+| Letture | Archivio | `/letture` / `/en/reading` (the entries open the original source) |
+
+`/portfolio` and `/projects/<slug>` redirect permanently to the photo section. `pnpm dev` seeds sample content for every kind. The owner's real content from the older sites is brought in with `pnpm --filter cms run import` (a bare `pnpm import` is pnpm's own command) (see the header of `apps/cms/src/import/run.ts` for the flags and the checks it makes before touching a remote database). It is safe to run twice.
+
 ### Tests
 
 ```sh
 pnpm --filter cms test:int   # Payload integration tests, in their own schema of the local database (start it with `pnpm db`)
 pnpm --filter cms test:e2e   # Playwright, on its own stack and database (ports 3300, 4400, 5532); runs next to an open `pnpm dev`
 pnpm --filter web test       # Vitest unit tests
+node scripts/check-migrations.mjs   # migrates a database seeded by the base commit and checks no row is lost (own throwaway PGlite)
 ```
 
 Playwright needs a browser once: `pnpm --filter cms exec playwright install chromium`. To regenerate the recording in `docs/media/`, run `pnpm --filter cms record:demo`; it is not part of `test:e2e`.
