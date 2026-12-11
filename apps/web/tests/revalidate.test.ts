@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '../src/pages/api/revalidate';
 import { MAX_TAGS_PER_PAGE, cachePage, pageTags } from '../src/lib/cache';
-import { FEATURED_TAG, LAYOUT_TAG, PORTFOLIO_TAG, localeTag, projectTag } from '@repo/shared/cache-tags';
+import { FEED_TAG, LAYOUT_TAG, docTag, listTag, localeTag } from '@repo/shared/cache-tags';
 
 const call = (init: { auth?: string; body?: unknown; raw?: string } = {}) =>
   POST({
     request: new Request('http://localhost:4321/api/revalidate', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...(init.auth ? { authorization: init.auth } : {}) },
-      body: init.raw ?? JSON.stringify(init.body ?? { tags: ['project:1'] }),
+      body: init.raw ?? JSON.stringify(init.body ?? { tags: ['projects:1'] }),
     }),
   } as never);
 
@@ -35,31 +35,33 @@ describe('POST /api/revalidate', () => {
   });
 
   it('returns 200 with the purged tags when the secret matches', async () => {
-    const response = await call({ auth: 'Bearer test-secret', body: { tags: ['project:1', 'portfolio'] } });
+    const response = await call({ auth: 'Bearer test-secret', body: { tags: ['projects:1', 'list:projects'] } });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ tags: ['project:1', 'portfolio'] });
+    expect(await response.json()).toEqual({ tags: ['projects:1', 'list:projects'] });
   });
 
   it('rejects a body that is not a list of tags', async () => {
-    expect((await call({ auth: 'Bearer test-secret', body: { tags: 'project:1' } })).status).toBe(400);
+    expect((await call({ auth: 'Bearer test-secret', body: { tags: 'projects:1' } })).status).toBe(400);
     expect((await call({ auth: 'Bearer test-secret', raw: 'not json' })).status).toBe(400);
   });
 });
 
 describe('page cache tags', () => {
-  it('AE3: the homepage carries only the featured, layout and locale tags', () => {
-    expect(pageTags.home('it')).toEqual([FEATURED_TAG, LAYOUT_TAG, localeTag('it')]);
+  it('AE3: the homepage carries only the feed, layout and locale tags', () => {
+    expect(pageTags.home('it')).toEqual([FEED_TAG, LAYOUT_TAG, localeTag('it')]);
     const tags = pageTags.home('en');
-    expect(tags).not.toContain(PORTFOLIO_TAG);
-    expect(tags.some((tag) => tag.startsWith('project:'))).toBe(false);
+    expect(tags).not.toContain(listTag('projects'));
+    expect(tags.some((tag) => tag.startsWith('projects:'))).toBe(false);
   });
 
-  it('gives the portfolio page its own list tag and no featured tag', () => {
-    expect(pageTags.portfolio('it')).toEqual([PORTFOLIO_TAG, LAYOUT_TAG, localeTag('it')]);
+  it('gives each section list its own list tag and no feed tag', () => {
+    expect(pageTags.list('projects', 'it')).toEqual([listTag('projects'), LAYOUT_TAG, localeTag('it')]);
+    expect(pageTags.list('websites', 'en')).not.toContain(FEED_TAG);
   });
 
-  it('tags a project page by id', () => {
-    expect(pageTags.project(12, 'en')).toEqual([projectTag(12), LAYOUT_TAG, localeTag('en')]);
+  it('tags a detail page by collection and id', () => {
+    expect(pageTags.doc('projects', 12, 'en')).toEqual([docTag('projects', 12), LAYOUT_TAG, localeTag('en')]);
+    expect(pageTags.doc('websites', 12, 'en')).not.toContain(docTag('projects', 12));
   });
 
   it('sets maxAge as a safety net and keeps the page tags ahead of media tags', () => {
@@ -67,7 +69,7 @@ describe('page cache tags', () => {
     cachePage({ set }, pageTags.home('it'), ['media:images:1']);
     const options = set.mock.calls[0][0];
     expect(options.maxAge).toBeGreaterThan(0);
-    expect(options.tags).toEqual([FEATURED_TAG, LAYOUT_TAG, 'locale:it', 'media:images:1']);
+    expect(options.tags).toEqual([FEED_TAG, LAYOUT_TAG, 'locale:it', 'media:images:1']);
   });
 
   it('caps the tag count so the Vercel tag header stays valid', () => {

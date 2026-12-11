@@ -6,7 +6,7 @@ import { cachePage, mediaTagsOf, pageTags } from '../../../lib/cache';
 const [project, profile] = await Promise.all([getProject(Astro.params.slug!, 'en'), getProfile('en')]);
 // A missing project (404) is not cached, so it shows up as soon as it is published.
 if (!project) Astro.response.status = 404;
-else cachePage(Astro.cache, pageTags.project(project.id, 'en'), mediaTagsOf(project.items));
+else cachePage(Astro.cache, pageTags.doc('projects', project.id, 'en'), mediaTagsOf(project.items));
 ---
 
 <ProjectView locale="en" project={project} profile={profile} />

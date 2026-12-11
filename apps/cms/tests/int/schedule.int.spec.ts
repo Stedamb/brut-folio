@@ -98,7 +98,7 @@ describe('a due scheduled publish', () => {
     expect(run.status).toBe(200)
 
     expect((await published(project.id))._status).toBe('published')
-    await vi.waitFor(() => expect(purges.flat()).toContain(`project:${project.id}`), { timeout: 5000 })
+    await vi.waitFor(() => expect(purges.flat()).toContain(`projects:${project.id}`), { timeout: 5000 })
   })
 
   it('does not publish a schedule that is not due yet', async () => {

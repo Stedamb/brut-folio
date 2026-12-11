@@ -3,7 +3,9 @@ import type { CollectionConfig } from 'payload'
 import { readPublished } from '../access/published'
 import { isOwner, isOwnerOrDemo } from '../access/roles'
 import { projectLivePreview } from '../preview/live-preview'
-import { capturePublishedProject, purgeProjectChange, purgeProjectDelete } from '../hooks/purge'
+import { purgeHooks } from '../hooks/purge'
+
+const purge = purgeHooks('projects')
 
 export const Projects: CollectionConfig = {
   slug: 'projects',
@@ -14,7 +16,7 @@ export const Projects: CollectionConfig = {
   },
   defaultSort: 'order',
   lockDocuments: false,
-  hooks: { beforeChange: [capturePublishedProject], afterChange: [purgeProjectChange], afterDelete: [purgeProjectDelete] },
+  hooks: { beforeChange: [purge.capture], afterChange: [purge.change], afterDelete: [purge.remove] },
   versions: {
     maxPerDoc: 50,
     drafts: { autosave: true, schedulePublish: true },

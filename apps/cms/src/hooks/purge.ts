@@ -1,17 +1,16 @@
 import { waitUntil } from '@vercel/functions'
-import { FEATURED_TAG, LAYOUT_TAG, PORTFOLIO_TAG, mediaTag, projectTag, type MediaCollection } from '@repo/shared/cache-tags'
+import { FEED_TAG, LAYOUT_TAG, docTag, listTag, mediaTag, type ContentCollection, type MediaCollection } from '@repo/shared/cache-tags'
 import type {
   CollectionAfterChangeHook,
   CollectionAfterDeleteHook,
   CollectionBeforeChangeHook,
+  CollectionSlug,
   GlobalAfterChangeHook,
   Payload,
   PayloadRequest,
 } from 'payload'
 
-import type { Project } from '../payload-types'
-
-// Cache purge hooks. Only transitions that change public content purge: a project
+// Cache purge hooks. Only transitions that change public content purge: a document
 // published, republished, unpublished or deleted; media changed or deleted; the profile
 // published. Draft saves and autosaves never do. The call goes to web's /api/revalidate after
 // the save has returned, and a failed call is logged, never thrown into the editor's save.
@@ -51,25 +50,25 @@ function purge(req: PayloadRequest, tags: string[]) {
   waitUntil(send(req.payload, unique(tags)))
 }
 
-// The published project as it was before this save, keyed by request. Payload doesn't carry
-// `context` from beforeChange to afterChange here, but the request is the same object.
-const publishedBefore = new WeakMap<PayloadRequest, Map<number | string, Project | null>>()
+// The published document as it was before this save, keyed by request and then by
+// `collection:id`. Payload doesn't carry `context` from beforeChange to afterChange here, but
+// the request is the same object. Ids are only unique within a table, so the collection is
+// part of the key.
+type Doc = { id: number | string; _status?: 'draft' | 'published' | null }
+const publishedBefore = new WeakMap<PayloadRequest, Map<string, Doc | null>>()
+const keyOf = (collection: ContentCollection, id: number | string) => `${collection}:${id}`
 
-type ProjectState = Pick<Project, 'id' | 'featured'>
+// A document's pages: its own, its section list, and the homepage feed. Every kind shows up
+// in the feed, so no kind needs to know which items the feed currently holds.
+const docTags = (collection: ContentCollection, ...states: (Partial<Doc> | null | undefined)[]) => [
+  ...states.flatMap((doc) => (doc?.id === undefined ? [] : [docTag(collection, doc.id)])),
+  listTag(collection),
+  FEED_TAG,
+]
 
-// A project's pages: its own, the portfolio list, and the homepage when it is (or was) featured.
-const projectTags = (...states: (Partial<ProjectState> | null | undefined)[]) => {
-  const docs = states.filter((state): state is Partial<ProjectState> => Boolean(state))
-  return [
-    ...docs.flatMap((doc) => (doc.id === undefined ? [] : [projectTag(doc.id)])),
-    PORTFOLIO_TAG,
-    ...(docs.some((doc) => doc.featured) ? [FEATURED_TAG] : []),
-  ]
-}
-
-async function publishedProject(req: PayloadRequest, id: number | string): Promise<Project | null> {
+async function publishedDoc(req: PayloadRequest, collection: ContentCollection, id: number | string): Promise<Doc | null> {
   const { docs } = await req.payload.find({
-    collection: 'projects',
+    collection: collection as CollectionSlug,
     where: { id: { equals: id } },
     draft: false,
     depth: 0,
@@ -78,33 +77,40 @@ async function publishedProject(req: PayloadRequest, id: number | string): Promi
     overrideAccess: true,
     req,
   })
-  return docs[0]?._status === 'published' ? docs[0] : null
+  const doc = docs[0] as Doc | undefined
+  return doc?._status === 'published' ? doc : null
 }
 
-// `previousDoc` is the latest version, which may be an unpublished draft, so it can't say
-// whether the project was live or featured. Reading the published document before the save can.
-export const capturePublishedProject: CollectionBeforeChangeHook<Project> = async ({ data, originalDoc, req }) => {
-  const id = originalDoc?.id
-  if (id !== undefined) {
-    const byId = publishedBefore.get(req) ?? new Map()
-    byId.set(id, await publishedProject(req, id))
-    publishedBefore.set(req, byId)
+// One set of purge hooks per content collection.
+export function purgeHooks(collection: ContentCollection) {
+  // `previousDoc` is the latest version, which may be an unpublished draft, so it can't say
+  // whether the document was live. Reading the published document before the save can.
+  const capture: CollectionBeforeChangeHook = async ({ data, originalDoc, req }) => {
+    const id = originalDoc?.id
+    if (id !== undefined) {
+      const byKey = publishedBefore.get(req) ?? new Map()
+      byKey.set(keyOf(collection, id), await publishedDoc(req, collection, id))
+      publishedBefore.set(req, byKey)
+    }
+    return data
   }
-  return data
-}
 
-export const purgeProjectChange: CollectionAfterChangeHook<Project> = async ({ doc, previousDoc, req }) => {
-  const before = publishedBefore.get(req)?.get(doc.id) ?? null
-  // Payload reports a draft save over a published project like an unpublish, so check
-  // whether a published version is still live.
-  const changesPublicContent = doc._status === 'published' || (before !== null && (await publishedProject(req, doc.id)) === null)
-  if (changesPublicContent) purge(req, projectTags(doc, previousDoc, before))
-  return doc
-}
+  const change: CollectionAfterChangeHook = async ({ doc, previousDoc, req }) => {
+    const before = publishedBefore.get(req)?.get(keyOf(collection, doc.id)) ?? null
+    // Payload reports a draft save over a published document like an unpublish, so check
+    // whether a published version is still live.
+    const changesPublicContent =
+      doc._status === 'published' || (before !== null && (await publishedDoc(req, collection, doc.id)) === null)
+    if (changesPublicContent) purge(req, docTags(collection, doc, previousDoc, before))
+    return doc
+  }
 
-export const purgeProjectDelete: CollectionAfterDeleteHook<Project> = ({ doc, req }) => {
-  purge(req, projectTags(doc))
-  return doc
+  const remove: CollectionAfterDeleteHook = ({ doc, req }) => {
+    purge(req, docTags(collection, doc))
+    return doc
+  }
+
+  return { capture, change, remove }
 }
 
 const mediaTags = (collection: MediaCollection, id: number | string) => [mediaTag(collection, id)]

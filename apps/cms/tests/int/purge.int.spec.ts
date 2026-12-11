@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import config from '../../src/payload.config'
+import { purgeHooks } from '../../src/hooks/purge'
 
 type Call = { tags: string[]; authorization?: string; bypass?: string }
 
@@ -116,10 +117,10 @@ describe('draft saves never purge', () => {
 })
 
 describe('publishing a project', () => {
-  it('purges its project tag and the portfolio list, and neither the homepage nor the layout tag', async () => {
+  it('purges its own tag, its section list and the feed, and not the layout tag', async () => {
     const project = await createProject({ _status: 'published', featured: false })
     const tags = await purged()
-    expect(tags.sort()).toEqual(['portfolio', `project:${project.id}`].sort())
+    expect(tags.sort()).toEqual(['feed', 'list:projects', `projects:${project.id}`].sort())
     expect(calls).toHaveLength(1)
     expect(calls[0].authorization).toBe(`Bearer ${SECRET}`)
     expect(calls[0].bypass).toBe('bypass-secret')
@@ -131,27 +132,7 @@ describe('publishing a project', () => {
     calls = []
     await update(project.id, { title: 'Pending' }, { draft: true })
     await update(project.id, { title: 'Live now', _status: 'published' })
-    expect(await purged()).toContain(`project:${project.id}`)
-  })
-
-  it('purges the featured tag when a project goes from featured to unfeatured, even through a saved draft', async () => {
-    const project = await createProject({ _status: 'published', featured: true })
-    await settle()
-    calls = []
-    // The editor unticks "featured" in a draft first, then publishes it.
-    await update(project.id, { featured: false }, { draft: true })
-    await update(project.id, { featured: false, _status: 'published' })
-    const tags = await purged()
-    expect(tags).toContain('featured')
-    expect(tags).toContain(`project:${project.id}`)
-  })
-
-  it('purges the featured tag when a project goes from unfeatured to featured', async () => {
-    const project = await createProject({ _status: 'published', featured: false })
-    await settle()
-    calls = []
-    await update(project.id, { featured: true, _status: 'published' })
-    expect(await purged()).toContain('featured')
+    expect(await purged()).toContain(`projects:${project.id}`)
   })
 
   it('purges by id when the slug changes, so the old URL is purged', async () => {
@@ -159,7 +140,7 @@ describe('publishing a project', () => {
     await settle()
     calls = []
     await update(project.id, { slug: `renamed-${project.id}`, _status: 'published' })
-    expect(await purged()).toContain(`project:${project.id}`)
+    expect(await purged()).toContain(`projects:${project.id}`)
   })
 
   it('a scheduled-publish job run, which has no req.user, still purges', async () => {
@@ -173,7 +154,7 @@ describe('publishing a project', () => {
     })
     await payload.jobs.run()
     const tags = await purged()
-    expect(tags).toEqual(expect.arrayContaining([`project:${project.id}`, 'portfolio', 'featured']))
+    expect(tags).toEqual(expect.arrayContaining([`projects:${project.id}`, 'list:projects', 'feed']))
     const live = await payload.findByID({ collection: 'projects', id: project.id, draft: false, overrideAccess: true })
     expect(live._status).toBe('published')
   })
@@ -185,15 +166,16 @@ describe('unpublishing and deleting a project', () => {
     await settle()
     calls = []
     await update(project.id, { _status: 'draft' })
-    expect(await purged()).toContain(`project:${project.id}`)
+    expect(await purged()).toContain(`projects:${project.id}`)
   })
 
-  it('unpublishing a featured project purges the featured tag', async () => {
-    const project = await createProject({ _status: 'published', featured: true })
+  it('unpublishing a published project purges its list and the feed', async () => {
+    const project = await createProject({ _status: 'published' })
     await settle()
     calls = []
     await update(project.id, { _status: 'draft' })
-    expect(await purged()).toContain('featured')
+    const tags = await purged()
+    expect(tags).toEqual(expect.arrayContaining(['list:projects', 'feed']))
   })
 
   it('unpublishing after a draft was saved still purges', async () => {
@@ -202,7 +184,7 @@ describe('unpublishing and deleting a project', () => {
     calls = []
     await update(project.id, { title: 'Pending edit' }, { draft: true })
     await update(project.id, { _status: 'draft' })
-    expect(await purged()).toContain(`project:${project.id}`)
+    expect(await purged()).toContain(`projects:${project.id}`)
   })
 
   it('deleting a project purges its tag', async () => {
@@ -210,7 +192,25 @@ describe('unpublishing and deleting a project', () => {
     await settle()
     calls = []
     await payload.delete({ collection: 'projects', id: project.id, overrideAccess: true })
-    expect(await purged()).toContain(`project:${project.id}`)
+    expect(await purged()).toContain(`projects:${project.id}`)
+  })
+})
+
+describe('documents of different kinds', () => {
+  it('a doc captured under one collection is not mistaken for the same id in another', async () => {
+    // Two collections share one request object here, so only the collection in the key keeps
+    // their captured published docs apart.
+    const published = await createProject({ _status: 'published' })
+    await settle()
+    calls = []
+    const req = { payload } as never
+    const projects = purgeHooks('projects')
+    const websites = purgeHooks('websites')
+    await projects.capture({ data: {}, originalDoc: { id: published.id }, req, operation: 'update', collection: {} as never, context: {} })
+    await websites.change({ doc: { id: published.id, _status: 'draft' }, previousDoc: {}, req, operation: 'update', collection: {} as never, context: {}, data: {} })
+    await settle()
+    // Websites never captured that id, so a draft save there sees no published doc and purges nothing.
+    expect(calls).toEqual([])
   })
 })
 

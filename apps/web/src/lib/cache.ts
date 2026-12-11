@@ -1,4 +1,4 @@
-import { FEATURED_TAG, LAYOUT_TAG, PORTFOLIO_TAG, localeTag, projectTag } from '@repo/shared/cache-tags';
+import { FEED_TAG, LAYOUT_TAG, docTag, listTag, localeTag, type ContentCollection } from '@repo/shared/cache-tags';
 import type { Locale } from './i18n';
 import type { MediaItem } from './mappers';
 
@@ -11,11 +11,11 @@ const SWR = 60;
 // Vercel limits the tags on one response. Structural tags come first, media tags fill the rest.
 export const MAX_TAGS_PER_PAGE = 100;
 
-/** Tags each page declares. The homepage and the portfolio list use separate list tags. */
+/** Tags each page declares. The homepage and each section's list use separate list tags. */
 export const pageTags = {
-  home: (locale: Locale) => [FEATURED_TAG, LAYOUT_TAG, localeTag(locale)],
-  portfolio: (locale: Locale) => [PORTFOLIO_TAG, LAYOUT_TAG, localeTag(locale)],
-  project: (id: number | string, locale: Locale) => [projectTag(id), LAYOUT_TAG, localeTag(locale)],
+  home: (locale: Locale) => [FEED_TAG, LAYOUT_TAG, localeTag(locale)],
+  list: (collection: ContentCollection, locale: Locale) => [listTag(collection), LAYOUT_TAG, localeTag(locale)],
+  doc: (collection: ContentCollection, id: number | string, locale: Locale) => [docTag(collection, id), LAYOUT_TAG, localeTag(locale)],
   info: (locale: Locale) => [LAYOUT_TAG, localeTag(locale)],
   lab: (locale: Locale) => [LAYOUT_TAG, localeTag(locale)],
 };
