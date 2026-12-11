@@ -36,7 +36,7 @@ const createProject = (data: Record<string, unknown> = {}) =>
     data: {
       title: 'Purge test',
       slug: `purge-test-${++n}`,
-      client: 'Client',
+      client: 'Client', sortDate: '2024-05-01T00:00:00.000Z',
       items: [{ blockType: 'photo', image: imageId }],
       ...data,
     } as never,

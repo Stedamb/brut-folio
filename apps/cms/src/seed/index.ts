@@ -6,6 +6,7 @@ import type { Payload } from 'payload'
 
 import type { Image, Video } from '../payload-types'
 import { seedContactForm } from './contact-form'
+import { sortDateFromPeriod } from './dates'
 import { seedUsers } from './users'
 
 const mediaDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'media')
@@ -167,7 +168,7 @@ export async function seed(payload: Payload): Promise<void> {
     const { clips: _clips, en, ...fields } = project as typeof project & { en?: Record<string, string> }
     const created = await payload.create({
       collection: 'projects',
-      data: { ...fields, order: (PROJECTS.indexOf(project) + 1) * 10, items, _status: 'published' } as never,
+      data: { ...fields, sortDate: sortDateFromPeriod(project.date), order: (PROJECTS.indexOf(project) + 1) * 10, items, _status: 'published' } as never,
       locale: 'it',
       overrideAccess: true,
     })
@@ -196,6 +197,7 @@ export async function seed(payload: Payload): Promise<void> {
         client: 'Wikimedia Commons',
         role: 'Fotografia',
         date: '2024',
+        sortDate: sortDateFromPeriod('2024'),
         preview: 'Quattro fotografie CC0 che mostrano come appare un progetto fotografico.',
         description: 'Fotografie di esempio con licenza CC0 da Wikimedia Commons, usate per mostrare la galleria. Sostituiscile con i tuoi scatti.',
         credits: 'Fotografie di Wilfredor e Jebulon, CC0 1.0, via Wikimedia Commons.',

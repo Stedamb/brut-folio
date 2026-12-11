@@ -126,7 +126,7 @@ beforeAll(async () => {
   projectId = (
     await payload.create({
       collection: 'projects',
-      data: { title: 'Guarded', slug: 'guarded', client: 'Client', _status: 'published', items: [{ blockType: 'photo', image: imageId }] } as never,
+      data: { title: 'Guarded', slug: 'guarded', client: 'Client', sortDate: '2024-05-01T00:00:00.000Z', _status: 'published', items: [{ blockType: 'photo', image: imageId }] } as never,
       overrideAccess: true,
     })
   ).id
@@ -477,10 +477,10 @@ describe('the owner is not affected', () => {
     const created = await rest('/projects', {
       method: 'POST',
       token: t,
-      body: { title: 'Owner new', slug: 'owner-new', client: 'C', _status: 'published', items: [{ blockType: 'photo', image: imageId }] },
+      body: { title: 'Owner new', slug: 'owner-new', client: 'C', sortDate: '2024-05-01T00:00:00.000Z', _status: 'published', items: [{ blockType: 'photo', image: imageId }] },
     })
     expect(created.status, JSON.stringify(created.json)).toBe(201)
-    const copy = await rest('/projects', { method: 'POST', token: t, body: { title: 'Owner copy', slug: 'owner-copy', client: 'C', _status: 'published', items: [{ blockType: 'photo', image: imageId }] } })
+    const copy = await rest('/projects', { method: 'POST', token: t, body: { title: 'Owner copy', slug: 'owner-copy', client: 'C', sortDate: '2024-05-01T00:00:00.000Z', _status: 'published', items: [{ blockType: 'photo', image: imageId }] } })
     expect(copy.status, JSON.stringify(copy.json)).toBe(201)
 
     const upload = await rest('/images', { method: 'POST', token: t, form: await uploadForm('owner-upload.jpg') })

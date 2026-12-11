@@ -60,7 +60,7 @@ let n = 0
 const createProject = (data: Record<string, unknown> = {}) =>
   payload.create({
     collection: 'projects',
-    data: { title: 'Titolo', slug: `mcp-${++n}`, client: 'Client', description: 'Descrizione', items: [{ blockType: 'photo', image: imageId }], ...data } as never,
+    data: { title: 'Titolo', slug: `mcp-${++n}`, client: 'Client', sortDate: '2024-05-01T00:00:00.000Z', description: 'Descrizione', items: [{ blockType: 'photo', image: imageId }], ...data } as never,
     overrideAccess: true,
   })
 
@@ -154,7 +154,7 @@ describe('tools', () => {
     const res = await callTool('createProjects', {
       title: 'Created over MCP',
       slug: 'created-over-mcp',
-      client: 'Client',
+      client: 'Client', sortDate: '2024-05-01T00:00:00.000Z',
       items: [{ blockType: 'photo', image: imageId }],
       draft: true,
     })

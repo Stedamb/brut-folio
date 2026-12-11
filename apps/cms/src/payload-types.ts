@@ -186,6 +186,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Photo and video series: a shoot, a trip or an assignment, with its gallery.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
  */
@@ -196,9 +198,13 @@ export interface Project {
   client: string;
   role?: string | null;
   /**
-   * Free text, for example "2018-2022".
+   * Shown next to the title, for example "2018-2022". Free text.
    */
   date?: string | null;
+  /**
+   * The date this work is ordered by on the site.
+   */
+  sortDate: string;
   /**
    * Short teaser shown on the homepage cards.
    */
@@ -679,6 +685,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   client?: T;
   role?: T;
   date?: T;
+  sortDate?: T;
   preview?: T;
   description?: T;
   credits?: T;

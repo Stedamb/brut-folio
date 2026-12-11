@@ -4,6 +4,7 @@ import * as migration_20261109_193808_demo_guard from './20261109_193808_demo_gu
 import * as migration_20261109_201109_mcp from './20261109_201109_mcp';
 import * as migration_20261109_201929_forms from './20261109_201929_forms';
 import * as migration_20261109_224355_mcp_media_from_admin from './20261109_224355_mcp_media_from_admin';
+import * as migration_20261211_110315_photo_series_dates from './20261211_110315_photo_series_dates';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261109_224355_mcp_media_from_admin.up,
     down: migration_20261109_224355_mcp_media_from_admin.down,
-    name: '20261109_224355_mcp_media_from_admin'
+    name: '20261109_224355_mcp_media_from_admin',
+  },
+  {
+    up: migration_20261211_110315_photo_series_dates.up,
+    down: migration_20261211_110315_photo_series_dates.down,
+    name: '20261211_110315_photo_series_dates'
   },
 ];

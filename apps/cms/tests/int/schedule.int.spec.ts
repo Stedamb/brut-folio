@@ -33,7 +33,7 @@ let n = 0
 const createDraft = (data: Record<string, unknown> = {}) =>
   payload.create({
     collection: 'projects',
-    data: { title: 'Scheduled', slug: `scheduled-${++n}`, client: 'Client', _status: 'draft', items: [{ blockType: 'photo', image: imageId }], ...data } as never,
+    data: { title: 'Scheduled', slug: `scheduled-${++n}`, client: 'Client', sortDate: '2024-05-01T00:00:00.000Z', _status: 'draft', items: [{ blockType: 'photo', image: imageId }], ...data } as never,
     draft: true,
     overrideAccess: true,
   })

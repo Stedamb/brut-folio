@@ -34,7 +34,7 @@ const createProject = (data: Record<string, unknown>, extra: Record<string, unkn
     data: {
       title: 'Test project',
       slug: `test-project-${++n}`,
-      client: 'Client',
+      client: 'Client', sortDate: '2024-05-01T00:00:00.000Z',
       _status: 'published',
       items: [{ blockType: 'photo', image: imageId }],
       ...data,
@@ -78,6 +78,12 @@ describe('projects', () => {
 
   it('rejects publishing a project with no items', async () => {
     await expect(createProject({ items: [] })).rejects.toThrow()
+  })
+
+  it('refuses to publish a photo series without a date, but saves it as a draft', async () => {
+    await expect(createProject({ sortDate: undefined })).rejects.toThrow()
+    const draft = await createProject({ sortDate: undefined, _status: 'draft' }, { draft: true })
+    expect(draft.sortDate ?? null).toBeNull()
   })
 
   it('serves the Italian description when the English one is missing', async () => {
