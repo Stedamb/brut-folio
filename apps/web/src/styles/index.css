@@ -24,6 +24,9 @@
     --color-shadow: var(--shadow);
 }
 
+/* The navbar width at which the five sections, Lab, Info and the language switch fit on one line. Below it they
+   collapse into the menu. Raise it if a longer label makes the bar wrap. */
+@custom-variant nav-wide (@media (min-width: 1024px));
 @custom-variant 2xl-max (@media (max-width: 1535px));
 @custom-variant xl-max (@media (max-width: 1279px));
 @custom-variant lg-max (@media (max-width: 1023px));

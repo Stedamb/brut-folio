@@ -1,6 +1,6 @@
 ---
 import LanguageSwitch from './LanguageSwitch.astro';
-import { localePath, t, type Locale } from '../lib/i18n';
+import { localePath, sectionPath, t, type Locale } from '../lib/i18n';
 
 interface Props {
   name: string;
@@ -10,14 +10,38 @@ interface Props {
 
 const { name, locale, pathname } = Astro.props;
 const strings = t(locale);
+
+// Equal prominence: the five sections, then Lab and Info.
+const links = [
+  { href: sectionPath('projects', locale), label: strings.sections.photos },
+  { href: sectionPath('video-entries', locale), label: strings.sections.videos },
+  { href: sectionPath('websites', locale), label: strings.sections.websites },
+  { href: sectionPath('posts', locale), label: strings.sections.posts },
+  { href: sectionPath('letture', locale), label: strings.sections.letture },
+  { href: localePath(locale, '/lab'), label: strings.nav.lab },
+  { href: localePath(locale, '/info'), label: strings.nav.info },
+];
 ---
 
-<div class="w-full flex justify-between container-min py-4">
+<div class="w-full flex justify-between items-start container-min py-4">
   <h5><a class="Link-Alt" href={localePath(locale, '/')}>{name}</a></h5>
-  <div class="flex gap-8">
-    <h5><a class="Link-Alt" href={localePath(locale, '/portfolio')}>{strings.nav.work}</a></h5>
-    <h5><a class="Link-Alt" href={localePath(locale, '/info')}>{strings.nav.info}</a></h5>
-    <h5><a class="Link-Alt" href={localePath(locale, '/lab')}>{strings.nav.lab}</a></h5>
+  <!-- Wide screens: everything on one line. -->
+  <div class="hidden nav-wide:flex gap-8">
+    {links.map((link) => <h5><a class="Link-Alt" href={link.href}>{link.label}</a></h5>)}
     <LanguageSwitch locale={locale} pathname={pathname} />
   </div>
+  <!-- Narrow screens: a <details> menu, so the links open and work without JavaScript. -->
+  <details class="nav-wide:hidden relative" data-nav-menu>
+    <summary class="cursor-pointer list-none" aria-label={strings.nav.menu}><h5>{strings.nav.menu}</h5></summary>
+    <div class="absolute right-0 top-full z-40 flex flex-col gap-4 py-4 pl-8 bg-background">
+      {links.map((link) => <h5><a class="Link-Alt" href={link.href}>{link.label}</a></h5>)}
+      <LanguageSwitch locale={locale} pathname={pathname} />
+    </div>
+  </details>
 </div>
+
+<script>
+  import { initNavMenu } from '../scripts/nav-menu';
+
+  initNavMenu();
+</script>

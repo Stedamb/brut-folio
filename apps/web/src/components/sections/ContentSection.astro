@@ -1,7 +1,7 @@
 ---
 import MediaItem from '../MediaItem.astro';
 import ArrowLink from '../ArrowLink.astro';
-import { localePath, t, type Locale } from '../../lib/i18n';
+import { sectionPath, t, type Locale } from '../../lib/i18n';
 import type { ProjectView } from '../../lib/mappers';
 
 interface Props {
@@ -34,7 +34,7 @@ const { project, isRight, locale } = Astro.props;
     >
       <h4>{project.title}</h4>
       <p>{project.preview}</p>
-      <ArrowLink href={localePath(locale, `/projects/${project.slug}`)} label={t(locale).project.discoverMore} class="justify-center ml-auto" />
+      <ArrowLink href={sectionPath('projects', locale, project.slug)} label={t(locale).project.discoverMore} class="justify-center ml-auto" />
     </div>
   </div>
 </div>

@@ -38,6 +38,7 @@ const project = (over: Partial<Project> = {}): Project => ({
   client: 'Cliente',
   role: 'Ruolo',
   date: '2024',
+  sortDate: '2024-05-01T00:00:00.000Z',
   preview: 'Anteprima',
   description: 'Descrizione',
   items: [

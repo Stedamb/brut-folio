@@ -1,6 +1,6 @@
 ---
 import MediaItem from '../MediaItem.astro';
-import { localePath, type Locale } from '../../lib/i18n';
+import { sectionPath, type Locale } from '../../lib/i18n';
 import type { ProjectView } from '../../lib/mappers';
 
 interface Props {
@@ -13,7 +13,7 @@ const { project, locale } = Astro.props;
 ---
 
 <div class="ProjectSection container-xl border-b-[1px] lg:pb-20 mb-20">
-  <a class="Overlink block" href={localePath(locale, `/projects/${project.slug}`)}>
+  <a class="Overlink block" href={sectionPath('projects', locale, project.slug)}>
     <div class="relative lg:h-[500px] flex items-start justify-center flex-col">
       <div class="lazyload lg:w-3/5 h-full lg:ml-auto">
         {project.cover && <MediaItem item={project.cover} locale={locale} class="Video object-cover" sizes="(min-width: 1024px) 60vw, 100vw" />}

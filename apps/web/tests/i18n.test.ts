@@ -1,10 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { dictionary, localePath, switchLocalePath, localeFromPath } from '../src/lib/i18n';
+import { dictionary, localePath, sectionPath, switchLocalePath, localeFromPath } from '../src/lib/i18n';
 
 describe('language switch', () => {
-  it('points /projects/x to /en/projects/x and back', () => {
-    expect(switchLocalePath('/projects/x', 'it')).toBe('/en/projects/x');
-    expect(switchLocalePath('/en/projects/x', 'en')).toBe('/projects/x');
+  it('translates the section segment for every section, in both directions', () => {
+    const pairs: [string, string][] = [
+      ['/foto/x', '/en/photos/x'],
+      ['/video/x', '/en/videos/x'],
+      ['/siti/x', '/en/websites/x'],
+      ['/blog/x', '/en/blog/x'],
+      ['/letture', '/en/reading'],
+    ];
+    for (const [it, en] of pairs) {
+      expect(switchLocalePath(it, 'it')).toBe(en);
+      expect(switchLocalePath(en, 'en')).toBe(it);
+    }
+  });
+
+  it('keeps /info and /lab behaving as before', () => {
+    expect(switchLocalePath('/info', 'it')).toBe('/en/info');
+    expect(switchLocalePath('/en/info', 'en')).toBe('/info');
+    expect(switchLocalePath('/lab', 'it')).toBe('/en/lab');
+    expect(switchLocalePath('/en/lab/', 'en')).toBe('/lab');
   });
 
   it('handles the home page in both languages', () => {
@@ -27,6 +43,18 @@ describe('localePath', () => {
   });
 });
 
+describe('sectionPath', () => {
+  it('builds list and detail paths per locale', () => {
+    expect(sectionPath('projects', 'it')).toBe('/foto');
+    expect(sectionPath('projects', 'it', 'supernova')).toBe('/foto/supernova');
+    expect(sectionPath('projects', 'en', 'supernova')).toBe('/en/photos/supernova');
+    expect(sectionPath('video-entries', 'en')).toBe('/en/videos');
+    expect(sectionPath('websites', 'it', 'a')).toBe('/siti/a');
+    expect(sectionPath('posts', 'en')).toBe('/en/blog');
+    expect(sectionPath('letture', 'en')).toBe('/en/reading');
+  });
+});
+
 describe('dictionary', () => {
   const leaves = (value: unknown, prefix = ''): string[] =>
     typeof value === 'object' && value
@@ -35,6 +63,11 @@ describe('dictionary', () => {
 
   it('has the same entries in both languages', () => {
     expect(leaves(dictionary.en)).toEqual(leaves(dictionary.it));
+  });
+
+  it('labels the five sections in both languages', () => {
+    expect(dictionary.it.sections).toMatchObject({ photos: 'Foto', videos: 'Video', websites: 'Siti', posts: 'Blog', letture: 'Letture' });
+    expect(dictionary.en.sections).toMatchObject({ photos: 'Photos', videos: 'Videos', websites: 'Websites', posts: 'Blog', letture: 'Reading' });
   });
 
   it('keeps the Italian wording of the original site', () => {
