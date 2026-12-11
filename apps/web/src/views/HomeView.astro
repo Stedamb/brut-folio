@@ -1,28 +1,28 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro';
 import Header from '../components/Header.astro';
-import ContentSection from '../components/sections/ContentSection.astro';
+import FeedSection from '../components/sections/FeedSection.astro';
 import NavSection from '../components/sections/NavSection.astro';
 import { t, type Locale } from '../lib/i18n';
-import type { ProfileView, ProjectView } from '../lib/mappers';
+import type { FeedItem, ProfileView } from '../lib/mappers';
 
 // The route loads the data and sets the cache headers: Astro only lets pages change the response.
 interface Props {
   locale: Locale;
   profile: ProfileView;
-  /** Featured projects. */
-  projects: ProjectView[];
+  /** The newest items of every kind, newest first. */
+  feed: FeedItem[];
   /** Live preview: the page is never cached. */
   preview?: boolean;
 }
 
-const { locale, profile, projects, preview = false } = Astro.props;
+const { locale, profile, feed, preview = false } = Astro.props;
 ---
 
 <PageLayout title={t(locale).titles.home} locale={locale} profile={profile} showLoader={!preview} preview={preview}>
   <Header slot="header" hero={profile.hero} marquee={profile.clients} locale={locale} />
   <main>
-    {projects.map((project, index) => <ContentSection project={project} isRight={index % 2 !== 0} locale={locale} />)}
+    <FeedSection items={feed} locale={locale} />
     <NavSection locale={locale} />
   </main>
 </PageLayout>

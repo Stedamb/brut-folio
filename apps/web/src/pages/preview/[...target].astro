@@ -1,9 +1,23 @@
 ---
 import { verifyPreviewToken } from '@repo/shared/preview-token';
 import HomeView from '../../views/HomeView.astro';
-import ProjectView from '../../views/ProjectView.astro';
-import type { ProfileView, ProjectView as ProjectData } from '../../lib/mappers';
-import { getPreviewProfile, getPreviewProject, getProfile, getProjects } from '../../lib/payload';
+import LettureListView from '../../views/LettureListView.astro';
+import PhotoSeriesView from '../../views/PhotoSeriesView.astro';
+import PostView from '../../views/PostView.astro';
+import VideoView from '../../views/VideoView.astro';
+import WebsiteView from '../../views/WebsiteView.astro';
+import { getFeed } from '../../lib/feed';
+import type { FeedItem, LetturaView, PostView as PostData, ProfileView, ProjectView, VideoEntryView, WebsiteView as WebsiteData } from '../../lib/mappers';
+import {
+  getLetture,
+  getPreviewLettura,
+  getPreviewPost,
+  getPreviewProfile,
+  getPreviewProject,
+  getPreviewVideoEntry,
+  getPreviewWebsite,
+  getProfile,
+} from '../../lib/payload';
 import { parsePreviewTarget, previewHeaders } from '../../lib/preview';
 import { isLocale } from '../../lib/i18n';
 import { cmsUrl, env } from '../../lib/env';
@@ -38,26 +52,53 @@ if (method === 'POST') {
   data = body.data;
 }
 
-let project = null;
-let profile = null;
+let project: ProjectView | null = null;
+let video: VideoEntryView | null = null;
+let website: WebsiteData | null = null;
+let post: PostData | null = null;
+let lettura: LetturaView | null = null;
+let letture: LetturaView[] = [];
+let profile: ProfileView | null = null;
 let siteProfile: ProfileView | undefined;
-let featured: ProjectData[] = [];
+let feed: FeedItem[] = [];
 try {
-  if (target.kind === 'project') {
+  if (target.kind === 'profile') {
+    // The profile preview shows the homepage, so it loads the same feed the homepage does.
+    [profile, { items: feed }] = await Promise.all([getPreviewProfile(locale, data), getFeed(locale)]);
+  } else {
     // The layout needs the published profile too; a failure there is left for the layout to raise.
-    [project, siteProfile] = await Promise.all([getPreviewProject(target.id, locale, data), getProfile(locale).catch(() => undefined)]);
-  } else [profile, featured] = await Promise.all([getPreviewProfile(locale, data), getProjects(locale, { featured: true })]);
+    const profileRequest = getProfile(locale).catch(() => undefined);
+    if (target.kind === 'projects') [project, siteProfile] = await Promise.all([getPreviewProject(target.id, locale, data), profileRequest]);
+    else if (target.kind === 'video-entries') [video, siteProfile] = await Promise.all([getPreviewVideoEntry(target.id, locale, data), profileRequest]);
+    else if (target.kind === 'websites') [website, siteProfile] = await Promise.all([getPreviewWebsite(target.id, locale, data), profileRequest]);
+    else if (target.kind === 'posts') [post, siteProfile] = await Promise.all([getPreviewPost(target.id, locale, data), profileRequest]);
+    else {
+      // Letture has no page of its own: the draft previews as the list it belongs to. Its published
+      // copy, if any, gives way to the draft so the entry is not listed twice.
+      let published: LetturaView[];
+      [lettura, published, siteProfile] = await Promise.all([getPreviewLettura(target.id, locale, data), getLetture(locale), profileRequest]);
+      if (lettura) letture = [lettura, ...published.filter((entry) => String(entry.id) !== String(lettura!.id))].sort((a, b) => b.sortDate.localeCompare(a.sortDate));
+    }
+  }
 } catch (error) {
   console.error('[preview]', error);
   return refuse(502, 'Preview unavailable');
 }
-if (!project && !profile) return refuse(404, 'Not found');
+if (!project && !video && !website && !post && !lettura && !profile) return refuse(404, 'Not found');
 ---
 
 {
-  target.kind === 'project' ? (
-    <ProjectView locale={locale} project={project} profile={siteProfile} preview />
+  target.kind === 'profile' ? (
+    <HomeView locale={locale} profile={profile!} feed={feed} preview />
+  ) : target.kind === 'projects' ? (
+    <PhotoSeriesView locale={locale} project={project} profile={siteProfile} preview />
+  ) : target.kind === 'video-entries' ? (
+    <VideoView locale={locale} video={video} profile={siteProfile} preview />
+  ) : target.kind === 'websites' ? (
+    <WebsiteView locale={locale} website={website} profile={siteProfile} preview />
+  ) : target.kind === 'posts' ? (
+    <PostView locale={locale} post={post} profile={siteProfile} preview />
   ) : (
-    <HomeView locale={locale} profile={profile!} projects={featured} preview />
+    <LettureListView locale={locale} letture={letture} profile={siteProfile} preview />
   )
 }

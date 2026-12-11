@@ -14,8 +14,9 @@ interface Props {
 const { locale, profile, projects } = Astro.props;
 ---
 
-<PageLayout title={t(locale).titles.portfolio} locale={locale} profile={profile}>
+<PageLayout title={t(locale).sections.photos} locale={locale} profile={profile}>
   <main>
+    {projects.length === 0 && <p class="container-xl pb-20">{t(locale).empty}</p>}
     {projects.map((project) => <ProjectSection project={project} locale={locale} />)}
   </main>
 </PageLayout>

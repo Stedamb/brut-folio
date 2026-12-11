@@ -1,0 +1,15 @@
+---
+import ItemCard from '../ItemCard.astro';
+import type { Locale } from '../../lib/i18n';
+import type { FeedItem } from '../../lib/mappers';
+
+interface Props {
+  items: FeedItem[];
+  locale: Locale;
+}
+
+// What is new across every kind, newest first. An empty archive renders nothing, so the hero stands alone.
+const { items, locale } = Astro.props;
+---
+
+{items.length > 0 && <section>{items.map((item) => <ItemCard item={item} locale={locale} />)}</section>}

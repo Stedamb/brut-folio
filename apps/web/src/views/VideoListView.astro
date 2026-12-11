@@ -1,0 +1,21 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import ItemList from '../components/ItemList.astro';
+import { t, type Locale } from '../lib/i18n';
+import { videoEntryItem, type ProfileView, type VideoEntryView } from '../lib/mappers';
+
+// The route loads the data and sets the cache headers: Astro only lets pages change the response.
+interface Props {
+  locale: Locale;
+  profile: ProfileView;
+  videos: VideoEntryView[];
+}
+
+const { locale, profile, videos } = Astro.props;
+---
+
+<PageLayout title={t(locale).sections.videos} locale={locale} profile={profile}>
+  <main>
+    <ItemList items={videos.map((video) => videoEntryItem(video, locale))} locale={locale} />
+  </main>
+</PageLayout>

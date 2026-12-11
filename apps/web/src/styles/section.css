@@ -17,11 +17,3 @@
         left: 1rem;
     }
 }
-
-.ContentSection {
-    @media (min-width: 768px) {
-        .Video {
-            z-index: -1;
-        }
-    }
-}

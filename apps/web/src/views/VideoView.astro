@@ -1,0 +1,43 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import NotFound from '../components/NotFound.astro';
+import EmbedFacade from '../components/EmbedFacade.astro';
+import VideoPlayer from '../components/VideoPlayer.astro';
+import { formatDate, t, type Locale } from '../lib/i18n';
+import type { ProfileView, VideoEntryView } from '../lib/mappers';
+
+interface Props {
+  locale: Locale;
+  /** Null renders the 404 page; the route sets the status. */
+  video: VideoEntryView | null;
+  /** Pass the profile when the route already loaded it, to avoid a second request. */
+  profile?: ProfileView;
+  /** Live preview: no loader. The route sets cache headers, never for a preview. */
+  preview?: boolean;
+}
+
+const { locale, video, profile, preview = false } = Astro.props;
+const meta = video ? [formatDate(video.sortDate, locale), video.place].filter(Boolean).join(' · ') : '';
+---
+
+{
+  video ? (
+    <PageLayout title={video.title} description={video.description} locale={locale} profile={profile} preview={preview}>
+      <main class="container-xl pb-20 flex flex-col gap-6">
+        <div class="flex flex-col gap-2">
+          <h1>{video.title}</h1>
+          <p class="font-secondary">{meta}</p>
+        </div>
+        {video.embed && <EmbedFacade embed={video.embed} title={video.title} poster={video.poster} locale={locale} />}
+        {video.video && <VideoPlayer video={video.video} poster={video.poster} locale={locale} />}
+        {video.description && <p class="max-w-2xl">{video.description}</p>}
+      </main>
+    </PageLayout>
+  ) : (
+    <PageLayout title={t(locale).titles.notFound} locale={locale} profile={profile}>
+      <main>
+        <NotFound locale={locale} />
+      </main>
+    </PageLayout>
+  )
+}

@@ -1,0 +1,10 @@
+---
+import LettureListView from '../../../views/LettureListView.astro';
+import { getLetture, getProfile } from '../../../lib/payload';
+import { cachePage, pageTags } from '../../../lib/cache';
+
+const [profile, letture] = await Promise.all([getProfile('en'), getLetture('en')]);
+cachePage(Astro.cache, pageTags.list('letture', 'en'));
+---
+
+<LettureListView locale="en" profile={profile} letture={letture} />

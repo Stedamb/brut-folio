@@ -1,15 +1,20 @@
 // Helpers of the live-preview route.
 
-export type PreviewTarget = { kind: 'project'; id: string; path: string } | { kind: 'profile'; path: string };
+import type { ContentCollection } from '@repo/shared/cache-tags';
+import { sectionSegments } from './i18n';
+
+export type PreviewTarget = { kind: ContentCollection; id: string; path: string } | { kind: 'profile'; path: string };
+
+const COLLECTIONS = Object.keys(sectionSegments) as ContentCollection[];
 
 /**
- * `projects/<id>` previews a project, `globals/profile` previews the homepage with the
- * profile's draft. The returned path is what the token is signed over.
+ * `<collection>/<id>` previews one entry of any of the five kinds, `globals/profile` previews the
+ * homepage with the profile's draft. The returned path is what the token is signed over.
  */
 export function parsePreviewTarget(param: string | undefined): PreviewTarget | null {
   const path = (param ?? '').replace(/^\/+|\/+$/g, '');
-  const project = /^projects\/(\d+)$/.exec(path);
-  if (project) return { kind: 'project', id: project[1], path };
+  const entry = /^([a-z-]+)\/(\d+)$/.exec(path);
+  if (entry && COLLECTIONS.includes(entry[1] as ContentCollection)) return { kind: entry[1] as ContentCollection, id: entry[2], path };
   if (path === 'globals/profile') return { kind: 'profile', path };
   return null;
 }

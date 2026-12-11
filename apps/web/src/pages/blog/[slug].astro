@@ -1,0 +1,12 @@
+---
+import PostView from '../../views/PostView.astro';
+import { getProfile, getPost } from '../../lib/payload';
+import { cachePage, pageTags } from '../../lib/cache';
+
+const [post, profile] = await Promise.all([getPost(Astro.params.slug!, 'it'), getProfile('it')]);
+// A missing entry (404) is not cached, so it shows up as soon as it is published.
+if (!post) Astro.response.status = 404;
+else cachePage(Astro.cache, pageTags.doc('posts', post.id, 'it'), post.tags);
+---
+
+<PostView locale="it" post={post} profile={profile} />

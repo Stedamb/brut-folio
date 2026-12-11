@@ -1,0 +1,19 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import type { PhotoItem, VideoItem } from '../lib/mappers';
+
+interface Props {
+  video: VideoItem;
+  poster?: PhotoItem;
+  locale: Locale;
+}
+
+// The video page's player for uploaded files: unlike LazyVideo (a muted looping background clip) it has controls and
+// sound, and only fetches metadata until the visitor presses play.
+const { video, poster, locale } = Astro.props;
+---
+
+<video class="w-full h-auto" controls playsinline preload="metadata" poster={poster?.src ?? video.poster}>
+  {video.sources.map((source) => <source src={source.src} type={source.type} />)}
+  {t(locale).videoUnsupported}
+</video>

@@ -6,12 +6,45 @@ settings:
 
 catalogs:
   default:
+    '@payloadcms/db-postgres':
+      specifier: 3.93.0
+      version: 3.93.0
     '@payloadcms/live-preview':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/next':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/plugin-form-builder':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/plugin-mcp':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/richtext-lexical':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/storage-vercel-blob':
+      specifier: 3.93.0
+      version: 3.93.0
+    '@payloadcms/ui':
       specifier: 3.93.0
       version: 3.93.0
     astro:
       specifier: 7.4.12
       version: 7.4.12
+    next:
+      specifier: ~16.4.6
+      version: 16.4.6
+    payload:
+      specifier: 3.93.0
+      version: 3.93.0
+    react:
+      specifier: ~19.3.1
+      version: 19.3.1
+    react-dom:
+      specifier: ~19.3.1
+      version: 19.3.1
 
 overrides:
   '@emnapi/runtime': 1.11.3
@@ -114,6 +147,9 @@ importers:
       '@payloadcms/live-preview':
         specifier: 'catalog:'
         version: 3.93.0
+      '@payloadcms/richtext-lexical':
+        specifier: 'catalog:'
+        version: 3.93.0(@faceless-ui/modal@3.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@faceless-ui/scroll-info@2.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@payloadcms/next@3.93.0(@types/react@19.3.0)(graphql@16.15.0)(monaco-editor@0.57.0)(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.93.0(graphql@16.15.0)(supports-color@10.2.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3))(@types/react@19.3.0)(monaco-editor@0.57.0)(next@16.4.6(@playwright/test@1.65.0)(@types/node@26.6.6)(babel-plugin-macros@3.1.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))(payload@3.93.0(graphql@16.15.0)(supports-color@10.2.2)(typescript@6.0.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(typescript@6.0.3)(yjs@13.6.33)
       '@repo/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -4634,18 +4670,6 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.22.2:
-    resolution: {integrity: sha512-/rEZ2ejown2N5gxVTHUu9bVVC7ttu0/Tgzf5hbTOixR3Fs7mbbXgn2DbdbcKgJOmpQMtrIUWivtYuVMnp/W/yA==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.0:
     resolution: {integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==}
     engines: {node: '>=10.0.0'}
@@ -8318,7 +8342,7 @@ snapshots:
       tsx: 4.23.15
       undici: 7.30.1
       uuid: 13.0.2
-      ws: 8.22.2
+      ws: 8.23.0
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -9318,8 +9342,6 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
-
-  ws@8.22.2: {}
 
   ws@8.23.0: {}
 

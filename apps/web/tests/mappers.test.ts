@@ -1,7 +1,20 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { Image, Profile, Project, Video } from '@repo/shared';
-import { mapProfile, mapProject, safeUrl } from '../src/lib/mappers';
-import { getProject } from '../src/lib/payload';
+import type { Image, Letture, Post, Profile, Project, Video, VideoEntry, Website } from '@repo/shared';
+import {
+  letturaItem,
+  mapLettura,
+  mapPost,
+  mapProfile,
+  mapProject,
+  mapVideoEntry,
+  mapWebsite,
+  postItem,
+  projectItem,
+  safeUrl,
+  videoEntryItem,
+  websiteItem,
+} from '../src/lib/mappers';
+import { getLetture, getPost, getProject, getVideoEntry, getWebsite } from '../src/lib/payload';
 
 const CMS = 'http://cms.test';
 const ctx = { cmsUrl: CMS };
@@ -209,6 +222,203 @@ describe('getProject (client)', () => {
   it('returns null for an unknown slug', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ docs: [] })));
     expect(await getProject('nope', 'it', { cmsUrl: CMS })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
+const videoEntry = (over: Partial<VideoEntry> = {}): VideoEntry => ({
+  id: 11,
+  title: 'Mare',
+  slug: 'mare',
+  sortDate: '2025-07-01T00:00:00.000Z',
+  place: 'Sardegna',
+  description: 'Onde',
+  source: 'upload',
+  file: video({ poster: image({ id: 20 }) }),
+  createdAt: '',
+  updatedAt: '',
+  ...over,
+});
+
+describe('mapVideoEntry', () => {
+  it('maps an uploaded file with its poster and media tags', () => {
+    const mapped = mapVideoEntry(videoEntry(), ctx);
+    expect(mapped).toMatchObject({ title: 'Mare', place: 'Sardegna', source: 'upload' });
+    expect(mapped.video?.sources.map((source) => source.type)).toEqual(['video/mp4']);
+    expect(mapped.embed).toBeUndefined();
+    expect(mapped.poster?.src).toContain('p-w1280.webp');
+    expect(mapped.tags).toContain('media:videos:5');
+    expect(mapped.tags).toContain('media:images:20');
+  });
+
+  it('maps an embed to a validated iframe address and takes the poster from the entry', () => {
+    const mapped = mapVideoEntry(
+      videoEntry({ source: 'embed', file: null, embedUrl: 'https://youtu.be/dQw4w9WgXcQ?si=x', poster: image({ id: 21 }) }),
+      ctx,
+    );
+    expect(mapped.video).toBeUndefined();
+    expect(mapped.embed?.src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+    expect(mapped.poster?.tags).toEqual(['media:images:21']);
+  });
+
+  it('shows no player for an embed whose link is not a supported video', () => {
+    const mapped = mapVideoEntry(videoEntry({ source: 'embed', file: null, embedUrl: 'https://evil.example/x', poster: image() }), ctx);
+    expect(mapped.embed).toBeUndefined();
+  });
+});
+
+const website = (over: Partial<Website> = {}): Website => ({
+  id: 12,
+  title: 'Sito',
+  slug: 'sito',
+  sortDate: '2024-01-01T00:00:00.000Z',
+  period: '2023-2024',
+  kind: 'client',
+  summary: 'Una riga',
+  url: 'https://example.com',
+  repository: 'javascript:alert(1)',
+  cover: image({ id: 30 }),
+  stack: ['Astro', 'Payload'],
+  challenge: 'Sfida',
+  approach: [{ title: 'Scelta', body: 'Perche' }],
+  outcome: 'Esito',
+  createdAt: '',
+  updatedAt: '',
+  ...over,
+});
+
+describe('mapWebsite', () => {
+  it('maps the case study, keeps safe links only and collects the cover tag', () => {
+    const mapped = mapWebsite(website(), ctx);
+    expect(mapped).toMatchObject({ title: 'Sito', period: '2023-2024', kind: 'client', stack: ['Astro', 'Payload'], url: 'https://example.com/' });
+    expect(mapped.approach).toEqual([{ title: 'Scelta', body: 'Perche' }]);
+    expect(mapped.repository).toBeUndefined();
+    expect(mapped.tags).toEqual(['media:images:30']);
+  });
+
+  it('tolerates a website with only the required fields', () => {
+    const mapped = mapWebsite(website({ cover: null, stack: null, approach: null, summary: null, challenge: null, outcome: null, period: null }), ctx);
+    expect(mapped).toMatchObject({ stack: [], approach: [], summary: '', tags: [] });
+    expect(mapped.cover).toBeUndefined();
+  });
+});
+
+const lexical = (...texts: string[]) =>
+  ({
+    root: {
+      type: 'root',
+      version: 1,
+      direction: 'ltr',
+      format: '',
+      indent: 0,
+      children: texts.map((value) => ({
+        type: 'paragraph',
+        version: 1,
+        direction: 'ltr',
+        format: '',
+        indent: 0,
+        children: [{ type: 'text', text: value, format: 0, detail: 0, mode: 'normal', style: '', version: 1 }],
+      })),
+    },
+  }) as Post['body'];
+
+const post = (over: Partial<Post> = {}): Post => ({
+  id: 13,
+  title: 'Su meditazioni',
+  slug: 'su-meditazioni',
+  sortDate: '2025-02-01T00:00:00.000Z',
+  language: 'it',
+  excerpt: 'Un estratto',
+  cover: image({ id: 40 }),
+  body: lexical('Primo paragrafo'),
+  createdAt: '',
+  updatedAt: '',
+  ...over,
+});
+
+describe('mapPost', () => {
+  it('renders the body and collects the cover tag', () => {
+    const mapped = mapPost(post(), ctx, 'it');
+    expect(mapped.bodyHtml).toContain('<p>Primo paragrafo</p>');
+    expect(mapped.tags).toEqual(['media:images:40']);
+  });
+
+  it('carries the language tag for an Italian post on the English site, and not on the Italian one', () => {
+    expect(mapPost(post({ language: 'it' }), ctx, 'en')).toMatchObject({ language: 'it', otherLanguage: true });
+    expect(mapPost(post({ language: 'it' }), ctx, 'it')).toMatchObject({ language: 'it', otherLanguage: false });
+    expect(mapPost(post({ language: 'en' }), ctx, 'it').otherLanguage).toBe(true);
+  });
+});
+
+const lettura = (over: Partial<Letture> = {}): Letture => ({
+  id: 14,
+  title: 'Life Is Short',
+  slug: 'life-is-short',
+  sortDate: '2025-03-01T00:00:00.000Z',
+  author: 'Paul Graham',
+  url: 'https://paulgraham.com/vb.html',
+  note: 'Perche conta',
+  createdAt: '',
+  updatedAt: '',
+  ...over,
+});
+
+describe('mapLettura', () => {
+  it('maps title, author, note and link, and drops an unsafe link', () => {
+    expect(mapLettura(lettura())).toMatchObject({ author: 'Paul Graham', note: 'Perche conta', url: 'https://paulgraham.com/vb.html' });
+    expect(mapLettura(lettura({ url: 'javascript:alert(1)', note: null })).url).toBeUndefined();
+    expect(mapLettura(lettura({ note: null })).note).toBe('');
+  });
+});
+
+describe('feed items', () => {
+  it('link each kind to its page in the page language, and Letture to the original', () => {
+    expect(projectItem(mapProject(project(), ctx), 'en').href).toBe('/en/photos/mixed');
+    expect(videoEntryItem(mapVideoEntry(videoEntry(), ctx), 'it').href).toBe('/video/mare');
+    expect(websiteItem(mapWebsite(website(), ctx), 'en').href).toBe('/en/websites/sito');
+    expect(postItem(mapPost(post(), ctx, 'en'), 'en')).toMatchObject({ href: '/en/blog/su-meditazioni', language: 'it', otherLanguage: true });
+    const lettura = letturaItem(mapLettura({ id: 1, slug: 'x', title: 'T', sortDate: '', author: 'A', url: 'https://example.com/x', createdAt: '', updatedAt: '' }));
+    expect(lettura).toMatchObject({ href: 'https://example.com/x', external: true, meta: 'A' });
+  });
+
+  it('use the first photo of a series as the cover and none when the series starts with a clip', () => {
+    expect(projectItem(mapProject(project(), ctx), 'it').cover?.kind).toBe('photo');
+    const clipFirst = project({ items: [{ blockType: 'video', video: video() }] });
+    expect(projectItem(mapProject(clipFirst, ctx), 'it').cover).toBeUndefined();
+  });
+});
+
+describe('kind getters (client)', () => {
+  const stub = (docs: unknown[]) => {
+    const fetchMock = vi.fn(async () => Response.json({ docs }));
+    vi.stubGlobal('fetch', fetchMock);
+    return fetchMock;
+  };
+  const urlOf = (fetchMock: ReturnType<typeof stub>) => new URL((fetchMock.mock.calls[0] as unknown as [string])[0]);
+
+  it('map a found document and ask for the right collection and slug', async () => {
+    const fetchMock = stub([website()]);
+    const result = await getWebsite('sito', 'en', { cmsUrl: CMS });
+    expect(urlOf(fetchMock).pathname).toBe('/api/websites');
+    expect(urlOf(fetchMock).searchParams.get('where[slug][equals]')).toBe('sito');
+    expect(result?.title).toBe('Sito');
+    vi.unstubAllGlobals();
+  });
+
+  it('return null for a missing document of every kind', async () => {
+    stub([]);
+    expect(await getVideoEntry('x', 'it', { cmsUrl: CMS })).toBeNull();
+    expect(await getWebsite('x', 'it', { cmsUrl: CMS })).toBeNull();
+    expect(await getPost('x', 'it', { cmsUrl: CMS })).toBeNull();
+    vi.unstubAllGlobals();
+  });
+
+  it('list the newest first and honour the limit', async () => {
+    const fetchMock = stub([lettura()]);
+    await getLetture('it', { limit: 12 }, { cmsUrl: CMS });
+    expect(urlOf(fetchMock).pathname).toBe('/api/letture');
+    expect(urlOf(fetchMock).searchParams.get('sort')).toBe('-sortDate');
+    expect(urlOf(fetchMock).searchParams.get('limit')).toBe('12');
     vi.unstubAllGlobals();
   });
 });

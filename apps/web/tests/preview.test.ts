@@ -34,6 +34,18 @@ const projectDoc = {
   externalLink: { label: 'Saved link', href: 'https://example.com/' },
 };
 
+const emptyBody = { root: { type: 'root', children: [], direction: null, format: '', indent: 0, version: 1 } };
+// One saved draft per new kind, served by the key-authenticated detail endpoint.
+const drafts: Record<string, object> = {
+  'video-entries': { id: 5, slug: 'v', title: 'Draft video', sortDate: '2026-01-01T00:00:00.000Z', source: 'embed', embedUrl: 'https://youtu.be/dQw4w9WgXcQ' },
+  websites: { id: 5, slug: 'w', title: 'Draft website', sortDate: '2026-01-01T00:00:00.000Z', kind: 'personal', url: 'https://example.com' },
+  posts: { id: 5, slug: 'p', title: 'Draft post', sortDate: '2026-01-01T00:00:00.000Z', language: 'it', body: emptyBody },
+  letture: { id: 6, slug: 'l', title: 'Draft reading', sortDate: '2026-02-01T00:00:00.000Z', author: 'Some Author', url: 'https://example.com/r' },
+};
+// The published copy of the entry that has a draft (same id), as the public list returns it.
+const publishedCopy = { id: 6, slug: 'l', title: 'Old title of the draft', sortDate: '2026-01-15T00:00:00.000Z', author: 'Some Author', url: 'https://example.com/r' };
+const publishedLettura = { id: 1, slug: 'old', title: 'Published reading', sortDate: '2026-01-01T00:00:00.000Z', author: 'Other Author', url: 'https://example.com/o' };
+
 beforeAll(async () => {
   server = createServer((req, res) => {
     let raw = '';
@@ -57,6 +69,11 @@ beforeAll(async () => {
       if (url.pathname === '/api/projects/7') return send(200, body ? body.data : projectDoc);
       if (url.pathname === '/api/globals/profile') return send(200, body ? body.data : profileDoc);
       if (url.pathname === '/api/projects') return send(200, { docs: [] });
+      for (const [collection, draft] of Object.entries(drafts)) {
+        if (url.pathname === `/api/${collection}/${(draft as { id: number }).id}`) return send(200, body ? body.data : draft);
+      }
+      if (url.pathname === '/api/letture') return send(200, { docs: [publishedCopy, publishedLettura] });
+      if (url.pathname.startsWith('/api/') && url.searchParams.has('limit')) return send(200, { docs: [] });
       send(404, {});
     });
   });
@@ -201,6 +218,65 @@ describe('preview POST', () => {
     expect(merge.override).toBe('GET');
     // The page is the homepage: its featured projects come from the public API, without the key.
     expect(calls.some((c) => c.url.startsWith('/api/projects?') && !c.authorization)).toBe(true);
+  });
+});
+
+describe('preview of the other kinds', () => {
+  it.each([
+    ['video-entries/5', 'Draft video'],
+    ['websites/5', 'Draft website'],
+    ['posts/5', 'Draft post'],
+  ])('renders the draft of %s from a valid token, read with the preview key', async (target, title) => {
+    const { response, html } = await call(target);
+    expect(response.status).toBe(200);
+    expect(html).toContain(title);
+    expect(withKey().map((c) => c.url)).toEqual([expect.stringContaining(`/api/${target}?`)]);
+    expect(withKey()[0].url).toContain('draft=true');
+  });
+
+  it('renders unsaved form state of a post merged by Payload', async () => {
+    const { response, html } = await call('posts/5', { method: 'POST', body: { data: { ...drafts.posts, title: 'Typed post' } } });
+    expect(response.status).toBe(200);
+    expect(html).toContain('Typed post');
+    expect(withKey()[0]).toMatchObject({ method: 'POST', override: 'GET' });
+  });
+
+  it('returns 404 for an unknown kind or a kind without a numeric id, and never reaches Payload', async () => {
+    for (const target of ['things/5', 'posts/abc', 'video-entries', 'posts/5/extra']) {
+      expect((await call(target, { tok: 'whatever' })).response.status).toBe(404);
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('refuses a token signed for another kind', async () => {
+    const { response } = await call('posts/5', { tok: await token('websites/5') });
+    expect(response.status).toBe(401);
+    expect(calls).toEqual([]);
+  });
+
+  it('shows a Letture draft as the Letture list that contains the draft entry', async () => {
+    const { response, html } = await call('letture/6');
+    expect(response.status).toBe(200);
+    expect(html).toContain('Draft reading');
+    expect(html).toContain('Published reading');
+    expect(html).not.toContain('Old title of the draft');
+    // Newest first: the draft is dated after the published entry.
+    expect(html.indexOf('Draft reading')).toBeLessThan(html.indexOf('Published reading'));
+  });
+
+  it('replaces the published copy of a Letture entry with its draft instead of listing it twice', async () => {
+    const { html } = await call('letture/6', { method: 'POST', body: { data: { ...drafts.letture, id: undefined, title: 'Typed reading' } } });
+    expect(html).toContain('Typed reading');
+    expect(html.match(/Typed reading/g)).toHaveLength(1);
+    expect(html).not.toContain('Old title of the draft');
+  });
+
+  it('shows the feed under the hero when previewing the profile', async () => {
+    const { html } = await call('globals/profile', { method: 'POST', body: { data: profileDoc } });
+    expect(calls.filter((c) => !c.authorization).map((c) => c.url.split('?')[0]).sort()).toEqual(
+      ['/api/letture', '/api/posts', '/api/projects', '/api/video-entries', '/api/websites'],
+    );
+    expect(html).toContain('Published reading');
   });
 });
 

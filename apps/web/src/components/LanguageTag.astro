@@ -1,0 +1,16 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import type { PostLanguage } from '../lib/mappers';
+
+interface Props {
+  /** The language the post was written in. */
+  language: PostLanguage;
+  /** The language of the page, which names the language in the accessible label. */
+  locale: Locale;
+}
+
+// Flat uppercase text, no pill: the code is what sighted readers see, the full name is what a screen reader says.
+const { language, locale } = Astro.props;
+---
+
+<span class="font-secondary uppercase" role="img" aria-label={t(locale).languages[language]}>{language.toUpperCase()}</span>

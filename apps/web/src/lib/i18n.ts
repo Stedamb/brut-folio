@@ -10,7 +10,16 @@ type SectionLabelKey = 'photos' | 'videos' | 'websites' | 'posts' | 'letture';
 export interface Strings {
   nav: { info: string; lab: string; menu: string; switchLanguage: string };
   sections: Record<SectionLabelKey, string>;
-  titles: { home: string; portfolio: string; info: string; lab: string; notFound: string };
+  titles: { home: string; info: string; lab: string; notFound: string };
+  /** The one-line empty state of every section list. */
+  empty: string;
+  /** The flat uppercase label of an item, per kind. */
+  kinds: Record<ContentCollection, string>;
+  /** Post languages, named in this locale for the accessible label of the language tag. */
+  languages: Record<'it' | 'en', string>;
+  video: { play: (title: string) => string; watchOn: (provider: string) => string; place: string };
+  website: { kind: Record<'client' | 'personal' | 'side', string>; visit: string; repository: string; stack: string; challenge: string; approach: string; outcome: string };
+  letture: { by: string; readOriginal: string };
   lab: { intro: string; open: string; empty: string };
   home: { getInTouch: string; contacts: string };
   project: { discoverMore: string; close: string };
@@ -27,7 +36,21 @@ export const dictionary: Record<Locale, Strings> = {
   it: {
     nav: { info: 'Info', lab: 'Lab', menu: 'Menu', switchLanguage: 'English' },
     sections: { photos: 'Foto', videos: 'Video', websites: 'Siti', posts: 'Blog', letture: 'Letture' },
-    titles: { home: 'Home', portfolio: 'Portfolio', info: 'Contatti', lab: 'Lab', notFound: 'Pagina non trovata' },
+    titles: { home: 'Home', info: 'Contatti', lab: 'Lab', notFound: 'Pagina non trovata' },
+    empty: 'Ancora niente qui.',
+    kinds: { projects: 'Foto', 'video-entries': 'Video', websites: 'Sito', posts: 'Post', letture: 'Lettura' },
+    languages: { it: 'Italiano', en: 'Inglese' },
+    video: { play: (title) => `Riproduci ${title}`, watchOn: (provider) => `Guarda su ${provider}`, place: 'Luogo' },
+    website: {
+      kind: { client: 'Cliente', personal: 'Personale', side: 'Side project' },
+      visit: 'Visita il sito',
+      repository: 'Codice',
+      stack: 'Tecnologie',
+      challenge: 'La sfida',
+      approach: 'Come ho lavorato',
+      outcome: 'Il risultato',
+    },
+    letture: { by: 'di', readOriginal: "Leggi l'originale" },
     lab: { intro: 'Esperimenti: idee provate, a volte finite in homepage, a volte rimaste qui.', open: 'Apri', empty: 'Nessun esperimento in corso, per ora.' },
     home: { getInTouch: 'Contattami', contacts: 'Contatti' },
     project: { discoverMore: 'Scopri di più', close: 'Chiudi' },
@@ -51,7 +74,21 @@ export const dictionary: Record<Locale, Strings> = {
   en: {
     nav: { info: 'Info', lab: 'Lab', menu: 'Menu', switchLanguage: 'Italiano' },
     sections: { photos: 'Photos', videos: 'Videos', websites: 'Websites', posts: 'Blog', letture: 'Reading' },
-    titles: { home: 'Home', portfolio: 'Portfolio', info: 'Contact', lab: 'Lab', notFound: 'Page not found' },
+    titles: { home: 'Home', info: 'Contact', lab: 'Lab', notFound: 'Page not found' },
+    empty: 'Nothing here yet.',
+    kinds: { projects: 'Photos', 'video-entries': 'Video', websites: 'Website', posts: 'Post', letture: 'Reading' },
+    languages: { it: 'Italian', en: 'English' },
+    video: { play: (title) => `Play ${title}`, watchOn: (provider) => `Watch on ${provider}`, place: 'Place' },
+    website: {
+      kind: { client: 'Client', personal: 'Personal', side: 'Side project' },
+      visit: 'Visit the site',
+      repository: 'Code',
+      stack: 'Stack',
+      challenge: 'The challenge',
+      approach: 'The approach',
+      outcome: 'The outcome',
+    },
+    letture: { by: 'by', readOriginal: 'Read the original' },
     lab: { intro: 'Experiments: ideas tried out, some of which ended up on the homepage, some of which stayed here.', open: 'Open', empty: 'No experiments running, for now.' },
     home: { getInTouch: 'Get in touch', contacts: 'Contact' },
     project: { discoverMore: 'Discover more', close: 'Close' },
@@ -108,4 +145,15 @@ export const switchLocalePath = (pathname: string, current: Locale): string => {
   const entry = Object.values(sectionSegments).find((segments) => segments[current] === first);
   const translated = entry ? ['', entry[target], ...others].join('/') : normalised;
   return localePath(target, translated);
+};
+
+// Calendar dates are stored as midnight UTC, so format in UTC or a western timezone would show the day before.
+const dateFormats = Object.fromEntries(
+  locales.map((locale) => [locale, new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })]),
+) as Record<Locale, Intl.DateTimeFormat>;
+
+/** An item's date for display, for example "11 dic 2026" or "Dec 11, 2026". Empty for a missing or invalid date. */
+export const formatDate = (iso: string | null | undefined, locale: Locale): string => {
+  const date = iso ? new Date(iso) : undefined;
+  return date && !Number.isNaN(date.getTime()) ? dateFormats[locale].format(date) : '';
 };

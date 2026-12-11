@@ -1,0 +1,10 @@
+---
+import PhotoSeriesListView from '../../views/PhotoSeriesListView.astro';
+import { getProfile, getProjects } from '../../lib/payload';
+import { cachePage, mediaTagsOf, pageTags } from '../../lib/cache';
+
+const [profile, projects] = await Promise.all([getProfile('it'), getProjects('it')]);
+cachePage(Astro.cache, pageTags.list('projects', 'it'), mediaTagsOf(projects.map((p) => p.cover)));
+---
+
+<PhotoSeriesListView locale="it" profile={profile} projects={projects} />

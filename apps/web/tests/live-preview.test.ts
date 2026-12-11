@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startLivePreview } from '../src/scripts/live-preview';
+import { initEmbedFacades } from '../src/scripts/embed-facade';
 import { initGallery } from '../src/scripts/gallery';
 import { initHeroVideo } from '../src/scripts/hero-video';
 
@@ -150,5 +151,53 @@ describe('hero video initialiser', () => {
     video.click();
     expect(play).toHaveBeenCalledTimes(1);
     expect(pause).not.toHaveBeenCalled();
+  });
+});
+
+describe('embed facade initialiser', () => {
+  const facade = (src = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ') =>
+    `<div data-embed-facade data-embed-src="${src}" data-embed-title="Il mare"><button type="button" data-embed-play>Play</button></div>`;
+
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('shows no iframe until the play button is pressed, then exactly one titled iframe on the privacy host', () => {
+    document.body.innerHTML = facade();
+    initEmbedFacades();
+    expect(document.querySelector('iframe')).toBeNull();
+    document.querySelector<HTMLButtonElement>('[data-embed-play]')!.click();
+    document.querySelector<HTMLButtonElement>('[data-embed-play]')?.click();
+    const frames = document.querySelectorAll('iframe');
+    expect(frames).toHaveLength(1);
+    expect(frames[0].title).toBe('Il mare');
+    expect(frames[0].src).toBe('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1');
+    expect(document.activeElement).toBe(frames[0]);
+    expect(document.querySelector('[data-embed-play]')).toBeNull();
+  });
+
+  it('does not bind a facade twice when re-initialised after a preview swap', () => {
+    document.body.innerHTML = facade();
+    const button = document.querySelector<HTMLButtonElement>('[data-embed-play]')!;
+    const add = vi.spyOn(button, 'addEventListener');
+    initEmbedFacades();
+    initEmbedFacades();
+    expect(add).toHaveBeenCalledTimes(1);
+  });
+
+  it('binds a facade that arrived with a swap', () => {
+    document.body.innerHTML = facade();
+    initEmbedFacades();
+    document.body.innerHTML = facade('https://player.vimeo.com/video/76979871?dnt=1');
+    initEmbedFacades();
+    document.querySelector<HTMLButtonElement>('[data-embed-play]')!.click();
+    expect(document.querySelector('iframe')?.src).toBe('https://player.vimeo.com/video/76979871?dnt=1&autoplay=1');
+  });
+
+  it('refuses an address outside the two privacy hosts', () => {
+    document.body.innerHTML = facade('https://evil.example/embed/x');
+    initEmbedFacades();
+    document.querySelector<HTMLButtonElement>('[data-embed-play]')!.click();
+    expect(document.querySelector('iframe')).toBeNull();
   });
 });

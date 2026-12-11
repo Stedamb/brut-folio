@@ -14,6 +14,7 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/vercel": "11.0.21",
     "@payloadcms/live-preview": "catalog:",
+    "@payloadcms/richtext-lexical": "catalog:",
     "@repo/shared": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@vercel/functions": "3.11.2",

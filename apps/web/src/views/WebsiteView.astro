@@ -1,0 +1,76 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import NotFound from '../components/NotFound.astro';
+import ArrowLink from '../components/ArrowLink.astro';
+import Photo from '../components/Photo.astro';
+import { formatDate, t, type Locale } from '../lib/i18n';
+import type { ProfileView, WebsiteView } from '../lib/mappers';
+
+interface Props {
+  locale: Locale;
+  /** Null renders the 404 page; the route sets the status. */
+  website: WebsiteView | null;
+  /** Pass the profile when the route already loaded it, to avoid a second request. */
+  profile?: ProfileView;
+  /** Live preview: no loader. The route sets cache headers, never for a preview. */
+  preview?: boolean;
+}
+
+const { locale, website, profile, preview = false } = Astro.props;
+const strings = t(locale);
+const meta = website ? [strings.website.kind[website.kind], website.period || formatDate(website.sortDate, locale)].join(' · ') : '';
+---
+
+{
+  website ? (
+    <PageLayout title={website.title} description={website.summary} locale={locale} profile={profile} preview={preview}>
+      <main class="container-xl pb-20 flex flex-col gap-10">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <h1>{website.title}</h1>
+          <p class="font-secondary uppercase">{meta}</p>
+          {website.summary && <p>{website.summary}</p>}
+          <div class="flex flex-wrap gap-x-6">
+            {website.url && <ArrowLink href={website.url} label={strings.website.visit} target="_blank" rel="noopener" />}
+            {website.repository && <ArrowLink href={website.repository} label={strings.website.repository} target="_blank" rel="noopener" />}
+          </div>
+        </div>
+        {website.cover && <Photo photo={website.cover} sizes="(min-width: 1024px) 75vw, 100vw" class="w-full h-auto" />}
+        {website.stack.length > 0 && (
+          <section class="max-w-2xl flex flex-col gap-2">
+            <h2>{strings.website.stack}</h2>
+            <p>{website.stack.join(', ')}</p>
+          </section>
+        )}
+        {website.challenge && (
+          <section class="max-w-2xl flex flex-col gap-2">
+            <h2>{strings.website.challenge}</h2>
+            <p>{website.challenge}</p>
+          </section>
+        )}
+        {website.approach.length > 0 && (
+          <section class="max-w-2xl flex flex-col gap-4">
+            <h2>{strings.website.approach}</h2>
+            {website.approach.map((step) => (
+              <div class="flex flex-col gap-1">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+              </div>
+            ))}
+          </section>
+        )}
+        {website.outcome && (
+          <section class="max-w-2xl flex flex-col gap-2">
+            <h2>{strings.website.outcome}</h2>
+            <p>{website.outcome}</p>
+          </section>
+        )}
+      </main>
+    </PageLayout>
+  ) : (
+    <PageLayout title={strings.titles.notFound} locale={locale} profile={profile}>
+      <main>
+        <NotFound locale={locale} />
+      </main>
+    </PageLayout>
+  )
+}

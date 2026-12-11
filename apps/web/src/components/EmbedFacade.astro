@@ -1,0 +1,39 @@
+---
+import Photo from './Photo.astro';
+import { t, type Locale } from '../lib/i18n';
+import type { EmbedView } from '../lib/embed';
+import type { PhotoItem } from '../lib/mappers';
+
+interface Props {
+  embed: EmbedView;
+  title: string;
+  /** Stored in the CMS, so showing it loads nothing from the provider. */
+  poster?: PhotoItem;
+  locale: Locale;
+}
+
+// The poster sits in a box with the video's aspect ratio, so swapping in the iframe moves nothing.
+const ASPECT_RATIO = '16 / 9';
+const PROVIDER_NAMES = { youtube: 'YouTube', vimeo: 'Vimeo' };
+
+const { embed, title, poster, locale } = Astro.props;
+const strings = t(locale).video;
+---
+
+<div class="relative w-full bg-tertiary" style={`aspect-ratio: ${ASPECT_RATIO}`} data-embed-facade data-embed-src={embed.src} data-embed-title={title}>
+  <button type="button" class="absolute inset-0 w-full h-full cursor-pointer" data-embed-play aria-label={strings.play(title)}>
+    {poster && <Photo photo={poster} sizes="(min-width: 1024px) 66vw, 100vw" class="absolute inset-0 w-full h-full object-cover" />}
+    <span class="absolute inset-0 flex items-center justify-center text-background" aria-hidden="true">
+      <span class="bg-text px-6 py-3 uppercase">▶</span>
+    </span>
+  </button>
+  <noscript>
+    <a class="absolute inset-0 flex items-center justify-center bg-tertiary" href={embed.watchUrl} rel="noopener">{strings.watchOn(PROVIDER_NAMES[embed.provider])}</a>
+  </noscript>
+</div>
+
+<script>
+  import { initEmbedFacades } from '../scripts/embed-facade';
+
+  initEmbedFacades();
+</script>

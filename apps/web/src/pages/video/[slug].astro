@@ -1,0 +1,12 @@
+---
+import VideoView from '../../views/VideoView.astro';
+import { getProfile, getVideoEntry } from '../../lib/payload';
+import { cachePage, pageTags } from '../../lib/cache';
+
+const [video, profile] = await Promise.all([getVideoEntry(Astro.params.slug!, 'it'), getProfile('it')]);
+// A missing entry (404) is not cached, so it shows up as soon as it is published.
+if (!video) Astro.response.status = 404;
+else cachePage(Astro.cache, pageTags.doc('video-entries', video.id, 'it'), video.tags);
+---
+
+<VideoView locale="it" video={video} profile={profile} />

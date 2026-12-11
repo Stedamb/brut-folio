@@ -1,0 +1,23 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import ItemList from '../components/ItemList.astro';
+import { t, type Locale } from '../lib/i18n';
+import { letturaItem, type LetturaView, type ProfileView } from '../lib/mappers';
+
+// Letture entries open the original source: there is no detail page.
+interface Props {
+  locale: Locale;
+  profile?: ProfileView;
+  letture: LetturaView[];
+  /** Live preview: no loader. The route sets cache headers, never for a preview. */
+  preview?: boolean;
+}
+
+const { locale, profile, letture, preview = false } = Astro.props;
+---
+
+<PageLayout title={t(locale).sections.letture} locale={locale} profile={profile} preview={preview}>
+  <main>
+    <ItemList items={letture.map(letturaItem)} locale={locale} />
+  </main>
+</PageLayout>

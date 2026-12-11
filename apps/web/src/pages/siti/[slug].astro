@@ -1,0 +1,12 @@
+---
+import WebsiteView from '../../views/WebsiteView.astro';
+import { getProfile, getWebsite } from '../../lib/payload';
+import { cachePage, pageTags } from '../../lib/cache';
+
+const [website, profile] = await Promise.all([getWebsite(Astro.params.slug!, 'it'), getProfile('it')]);
+// A missing entry (404) is not cached, so it shows up as soon as it is published.
+if (!website) Astro.response.status = 404;
+else cachePage(Astro.cache, pageTags.doc('websites', website.id, 'it'), website.tags);
+---
+
+<WebsiteView locale="it" website={website} profile={profile} />

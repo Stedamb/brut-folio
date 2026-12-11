@@ -1,0 +1,80 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import NotFound from '../components/NotFound.astro';
+import LanguageTag from '../components/LanguageTag.astro';
+import Photo from '../components/Photo.astro';
+import { formatDate, t, type Locale } from '../lib/i18n';
+import type { PostView, ProfileView } from '../lib/mappers';
+
+interface Props {
+  locale: Locale;
+  /** Null renders the 404 page; the route sets the status. */
+  post: PostView | null;
+  /** Pass the profile when the route already loaded it, to avoid a second request. */
+  profile?: ProfileView;
+  /** Live preview: no loader. The route sets cache headers, never for a preview. */
+  preview?: boolean;
+}
+
+const { locale, post, profile, preview = false } = Astro.props;
+// The post stays in the language it was written in on both versions of the site: say so to assistive technology.
+const lang = post?.otherLanguage ? post.language : undefined;
+---
+
+{
+  post ? (
+    <PageLayout title={post.title} description={post.excerpt} locale={locale} profile={profile} preview={preview}>
+      <main class="container-xl pb-20 flex flex-col gap-6">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <p class="font-secondary uppercase flex gap-4">
+            <span>{formatDate(post.sortDate, locale)}</span>
+            {post.otherLanguage && <LanguageTag language={post.language} locale={locale} />}
+          </p>
+          <h1 lang={lang}>{post.title}</h1>
+        </div>
+        {post.cover && <Photo photo={post.cover} sizes="(min-width: 1024px) 75vw, 100vw" class="w-full h-auto" />}
+        <div class="post-body max-w-2xl" lang={lang} set:html={post.bodyHtml} />
+      </main>
+    </PageLayout>
+  ) : (
+    <PageLayout title={t(locale).titles.notFound} locale={locale} profile={profile}>
+      <main>
+        <NotFound locale={locale} />
+      </main>
+    </PageLayout>
+  )
+}
+
+<style is:global>
+  /* The body is HTML from the rich text converter, so its elements carry no classes to style. */
+  .post-body {
+    --post-flow-gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: var(--post-flow-gap);
+  }
+  .post-body ul,
+  .post-body ol {
+    padding-left: 1.5rem;
+  }
+  .post-body ul {
+    list-style: disc;
+  }
+  .post-body ol {
+    list-style: decimal;
+  }
+  .post-body blockquote {
+    padding-left: 1.25rem;
+    font-style: italic;
+  }
+  .post-body a {
+    text-decoration: underline;
+  }
+  .post-body img {
+    width: 100%;
+    height: auto;
+  }
+  .post-body hr {
+    width: 100%;
+  }
+</style>

@@ -1,10 +1,11 @@
 ---
 import HomeView from '../views/HomeView.astro';
-import { getProfile, getProjects } from '../lib/payload';
+import { getFeed } from '../lib/feed';
+import { getProfile } from '../lib/payload';
 import { cachePage, mediaTagsOf, pageTags } from '../lib/cache';
 
-const [profile, projects] = await Promise.all([getProfile('it'), getProjects('it', { featured: true })]);
-cachePage(Astro.cache, pageTags.home('it'), mediaTagsOf([profile.photo, profile.hero, ...projects.map((p) => p.cover)]));
+const [profile, feed] = await Promise.all([getProfile('it'), getFeed('it')]);
+cachePage(Astro.cache, [...pageTags.home('it'), ...feed.tags], mediaTagsOf([profile.photo, profile.hero]));
 ---
 
-<HomeView locale="it" profile={profile} projects={projects} />
+<HomeView locale="it" profile={profile} feed={feed.items} />

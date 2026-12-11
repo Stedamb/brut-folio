@@ -11,6 +11,7 @@ const { cmsUrl } = Astro.props;
 <script>
   import { initAsciiHero } from '../scripts/ascii-hero';
   import { initCursor } from '../scripts/cursor';
+  import { initEmbedFacades } from '../scripts/embed-facade';
   import { initGallery } from '../scripts/gallery';
   import { initHeroVideo } from '../scripts/hero-video';
   import { initLazyVideos } from '../scripts/lazy-video';
@@ -26,6 +27,7 @@ const { cmsUrl } = Astro.props;
         initAsciiHero();
         initHeroVideo();
         initGallery();
+        initEmbedFacades();
         initMarquee();
         initCursor();
       },

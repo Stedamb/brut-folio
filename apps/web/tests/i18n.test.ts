@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dictionary, localePath, sectionPath, switchLocalePath, localeFromPath } from '../src/lib/i18n';
+import { dictionary, formatDate, localePath, sectionPath, switchLocalePath, localeFromPath } from '../src/lib/i18n';
 
 describe('language switch', () => {
   it('translates the section segment for every section, in both directions', () => {
@@ -79,5 +79,17 @@ describe('dictionary', () => {
   it('translates the labels that differ', () => {
     expect(dictionary.en.contact.writeToMe).not.toBe(dictionary.it.contact.writeToMe);
     expect(dictionary.en.portrait('Ada')).toBe('Portrait of Ada');
+  });
+});
+
+describe('formatDate', () => {
+  it('formats a calendar date in the page language without drifting a day', () => {
+    expect(formatDate('2026-12-01T00:00:00.000Z', 'en')).toBe('Dec 1, 2026');
+    expect(formatDate('2026-12-01T00:00:00.000Z', 'it')).toBe('1 dic 2026');
+  });
+
+  it('is empty for a missing or invalid date', () => {
+    expect(formatDate(undefined, 'it')).toBe('');
+    expect(formatDate('not a date', 'en')).toBe('');
   });
 });

@@ -1,0 +1,15 @@
+---
+import ItemCard from './ItemCard.astro';
+import { t, type Locale } from '../lib/i18n';
+import type { FeedItem } from '../lib/mappers';
+
+interface Props {
+  items: FeedItem[];
+  locale: Locale;
+}
+
+// The rows of a section list, or its one-line empty state. The section stays in the navigation either way.
+const { items, locale } = Astro.props;
+---
+
+{items.length === 0 ? <p class="container-xl pb-20">{t(locale).empty}</p> : items.map((item) => <ItemCard item={item} locale={locale} />)}
