@@ -11,16 +11,26 @@ interface Props {
   /** Extra classes for photos only (videos size themselves). */
   photoClass?: string;
   sizes?: string;
+  /** Accessible name of a video; photos carry their own alt text. */
+  label?: string;
+  /** The page's largest first image: photos load right away (a video's poster is preloaded by the layout). */
+  priority?: boolean;
 }
 
 // A photo takes exactly the slot a video would, so covers and galleries treat both alike.
-const { item, locale, class: className, photoClass, sizes } = Astro.props;
+const { item, locale, class: className, photoClass, sizes, label, priority } = Astro.props;
 ---
 
 {
   item.kind === 'photo' ? (
-    <Photo photo={item} class:list={[className, photoClass]} sizes={sizes} />
+    <Photo
+      photo={item}
+      class:list={[className, photoClass]}
+      sizes={sizes}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : undefined}
+    />
   ) : (
-    <LazyVideo video={item} locale={locale} class={className} />
+    <LazyVideo video={item} locale={locale} class={className} label={label} />
   )
 }

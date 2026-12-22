@@ -1,11 +1,13 @@
 ---
 interface Props {
   title: string;
+  heading?: boolean;
 }
 
-const { title } = Astro.props;
+const { title, heading = true } = Astro.props;
+const Tag = heading ? 'h1' : 'p';
 ---
 
 <div class="w-full flex justify-center border-b-[1px] p-8 mb-20">
-  <h5>{title}</h5>
+  <Tag class="type-h5">{title}</Tag>
 </div>

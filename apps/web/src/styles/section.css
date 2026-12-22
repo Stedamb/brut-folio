@@ -17,3 +17,28 @@
         left: 1rem;
     }
 }
+
+.ContentSection {
+    @media (min-width: 768px) {
+        .Video {
+            z-index: -1;
+        }
+    }
+}
+
+/* The play button of a video cover, only while motion is paused. */
+.CoverPlay {
+    display: none;
+    position: absolute;
+    top: 0.5rem;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    background: var(--background);
+    border: 1px solid var(--text);
+    cursor: pointer;
+}
+
+html[data-motion='paused'] .CoverPlay {
+    display: inline-flex;
+}

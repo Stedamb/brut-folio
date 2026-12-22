@@ -39,25 +39,60 @@ h1 {
     font-size: 4.210rem !important;
 }
 
+/* The .type-h* classes give text that is not a heading the same size. */
 h2 {
     font-size: 3.158rem !important;
 }
 
-h3 {
+h3,
+.type-h3 {
     font-size: 2.369rem !important;
     line-height: 1 !important;
 }
 
-h4 {
+h4,
+.type-h4,
+.ContentSection h2 {
     font-size: 1.5rem !important;
 }
 
-h5 {
+h5,
+.type-h5 {
     font-size: 1.25rem !important;
 }
 
 h6 {
     font-size: 1rem !important;
+}
+
+/* Phones have a 16px root for readable text: headings keep the smaller sizes they had. */
+@media (max-width: 767px) {
+    h1 {
+        font-size: 3.158rem !important;
+    }
+
+    h2 {
+        font-size: 2.369rem !important;
+    }
+
+    h3,
+    .type-h3 {
+        font-size: 1.777rem !important;
+    }
+
+    h4,
+    .type-h4 {
+        font-size: 1.25rem !important;
+    }
+
+    .ContentSection h2 {
+        font-size: 1.5rem !important;
+    }
+
+    h5,
+    .type-h5 {
+        font-size: 1rem !important;
+    }
 }
 
 small {
@@ -83,11 +118,37 @@ a.Overlink {
         transition: .3s opacity ease;
 
     }
+}
 
-    &:hover::after {
-        opacity: .05;
+a.Link {
+    text-shadow: 0 0 0 var(--split-blue), 0 0 0 var(--split-cyan), 0 0 0 var(--split-red), 0 0 0 var(--split-yellow);
+    transition: text-shadow 0.3s ease;
+
+    .Arrow {
+        margin: 0;
+        transition: margin 0.3s ease;
+    }
+}
+
+/* Only with a real pointer, so hover styles never stick after a tap. */
+@media (hover: hover) {
+    a.Link:hover {
+        text-shadow: 0 1em 0 var(--split-blue), 0 2em 0 var(--split-cyan), 0 -1em 0 var(--split-red), 0 -2em 0 var(--split-yellow);
+
+        .Arrow {
+            margin-right: -1rem;
+            margin-left: 1rem;
+        }
     }
 
+    a.Overlink:hover {
+        &::after {
+            opacity: .05;
+        }
+    }
+}
+
+a.Overlink {
     &:hover {
         .Link, .Link-Alt {
             color: white;
@@ -97,26 +158,6 @@ a.Overlink {
         .Link-Alt::after {
             opacity: 1;
         }
-    }
-
-}
-
-a.Link {
-    text-shadow: 0 0 0 #0c2ffb, 0 0 0 #2cfcfd, 0 0 0 #fb203b, 0 0 0 #fefc4b;
-    transition: text-shadow 0.3s ease;
-
-    .Arrow {
-        margin: 0;
-        transition: margin 0.3s ease;
-    }
-}
-
-a.Link:hover {
-    text-shadow: 0 1em 0 #0c2ffb, 0 2em 0 #2cfcfd, 0 -1em 0 #fb203b, 0 -2em 0 #fefc4b;
-
-    .Arrow {
-        margin-right: -1rem;
-        margin-left: 1rem;
     }
 }
 

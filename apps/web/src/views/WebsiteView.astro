@@ -23,7 +23,7 @@ const meta = website ? [strings.website.kind[website.kind], website.period || fo
 
 {
   website ? (
-    <PageLayout title={website.title} description={website.summary} locale={locale} profile={profile} preview={preview}>
+    <PageLayout title={website.title} description={website.summary} locale={locale} profile={profile} preview={preview} titleHeading={false}>
       <main class="container-xl pb-20 flex flex-col gap-10">
         <div class="flex flex-col gap-2 max-w-2xl">
           <h1>{website.title}</h1>

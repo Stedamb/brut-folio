@@ -7,7 +7,7 @@
 // planes cross the sky. A few easter eggs hide in it: a rare UFO (or one when you type "ufo"), a sun
 // that smiles when clicked, and fireworks when you type "berlin" (or the Konami code).
 // `?weather=<WMO code>` on the page previews a weather. Without WebGL the CMS hero media is shown
-// instead. With reduced motion it draws still frames. Idempotent, so a live-preview swap can call it again.
+// instead. While motion is paused (motion.ts; reduced motion by default) it draws still frames. Idempotent, so a live-preview swap can call it again.
 
 import {
   CALM_SKY,
@@ -17,6 +17,7 @@ import {
   type BerlinWeather,
   type SkyWeather,
 } from '../lib/berlin-sky';
+import { motionPaused, onMotionChange } from './motion';
 
 // Candidates for the darkness ramp; the atlas measures their ink and keeps an evenly spaced set.
 // Symbols only: letters would read as words.
@@ -721,12 +722,16 @@ export function initAsciiHero() {
 
   const mouse = { x: 0.6, y: 0.7 };
   const pointer = { x: 0.6, y: 0.7 };
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = performance.now();
+  let still = motionPaused();
+  // The scene's clock: it stands where it is while paused.
+  let time = 0;
+  let clock = performance.now();
   const draw = () => {
+    const now = performance.now();
+    if (!still) time += (now - clock) / 1000;
+    clock = now;
     mouse.x += (pointer.x - mouse.x) * 0.08;
     mouse.y += (pointer.y - mouse.y) * 0.08;
-    const time = still ? 0 : (performance.now() - start) / 1000;
     gl.useProgram(sceneProgram);
     for (const key of Object.keys(weather) as (keyof SkyWeather)[]) {
       weather[key] = still ? target[key] : weather[key] + (target[key] - weather[key]) * 0.02;
@@ -846,6 +851,16 @@ export function initAsciiHero() {
     if (visible) kick();
   }).observe(canvas);
   document.addEventListener('visibilitychange', kick);
+  onMotionChange((paused) => {
+    still = paused;
+    if (still) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else {
+      clock = performance.now();
+      kick();
+    }
+  });
 
   resize();
   draw();

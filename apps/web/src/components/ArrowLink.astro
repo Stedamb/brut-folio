@@ -3,13 +3,15 @@ import type { HTMLAttributes } from 'astro/types';
 
 interface Props extends HTMLAttributes<'a'> {
   label: string;
+  /** Read after the label by screen readers, to tell identical links apart. */
+  context?: string;
 }
 
 // Text link with the animated arrow used by every card call-to-action.
-const { label, class: className, ...rest } = Astro.props;
+const { label, context, class: className, ...rest } = Astro.props;
 ---
 
 <a class:list={['Link inline-flex items-center p-0.5', className]} {...rest}>
-  <span class="p-2">{label}</span>
+  <span class="p-2">{label}{context && <span class="sr-only">{` ${context}`}</span>}</span>
   <img class="Arrow" src="/arrow.svg" width="32" alt="" />
 </a>

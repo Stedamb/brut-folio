@@ -6,12 +6,14 @@ import { t, type Locale } from '../lib/i18n';
 interface Props extends HTMLAttributes<'video'> {
   video: VideoItem;
   locale: Locale;
+  /** Accessible name. Without one the video is decorative and hidden from assistive technology. */
+  label?: string;
 }
 
-const { video, locale, ...rest } = Astro.props;
+const { video, locale, label, ...rest } = Astro.props;
 ---
 
-<video data-lazy-video muted loop playsinline preload="none" poster={video.poster} {...rest}>
+<video data-lazy-video muted loop playsinline preload="none" poster={video.poster} aria-label={label} aria-hidden={label ? undefined : 'true'} {...rest}>
   {video.sources.map((source) => <source src={source.src} type={source.type} />)}
   {t(locale).videoUnsupported}
 </video>

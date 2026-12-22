@@ -22,9 +22,13 @@ interface Props {
   profile?: ProfileView;
   /** Live preview frame: loads the script that receives the admin's unsaved edits. */
   preview?: boolean;
+  /** False when the page has its own h1, so the title bar is plain text. */
+  titleHeading?: boolean;
+  /** An image above the fold that the markup can't mark as urgent (a video poster). */
+  preloadImage?: string;
 }
 
-const { title, locale, showLoader = false, preview = false } = Astro.props;
+const { title, locale, showLoader = false, preview = false, titleHeading = true, preloadImage } = Astro.props;
 const profile = Astro.props.profile ?? (await getProfile(locale));
 const description = Astro.props.description || [profile.name, profile.role].filter(Boolean).join(', ');
 ---
@@ -40,6 +44,18 @@ const description = Astro.props.description || [profile.name, profile.role].filt
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/helvetica-neue-regular.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" href={preloadImage} as="image" fetchpriority="high" />}
+    <!-- The motion state (scripts/motion.ts) before first paint, so paused content never flashes into motion. -->
+    <script is:inline>
+      (() => {
+        let choice;
+        try {
+          choice = localStorage.getItem('motion');
+        } catch {}
+        const paused = choice ? choice === 'paused' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.documentElement.dataset.motion = paused ? 'paused' : 'playing';
+      })();
+    </script>
   </head>
   <body>
     <SmoothScroll />
@@ -48,7 +64,7 @@ const description = Astro.props.description || [profile.name, profile.role].filt
     <nav><Navbar name={profile.name} locale={locale} pathname={Astro.url.pathname} /></nav>
     <header>
       <slot name="header">
-        <Title title={title} />
+        <Title title={title} heading={titleHeading} />
       </slot>
     </header>
     <slot />

@@ -9,9 +9,9 @@ interface Props {
   locale: Locale;
 }
 
-// One text-first row for every kind, in the section lists and in the homepage feed. It is flat on purpose:
+// One text-first row for every kind, in the section lists. It is flat on purpose:
 // no border, no radius and no pill, only type. A cover is optional, and an item without one is text only.
-const COVER_SIZES = '(min-width: 1024px) 14rem, 8rem';
+const COVER_SIZES = '(min-width: 1024px) 14rem, (min-width: 768px) 8rem, 6rem';
 
 const { item, locale } = Astro.props;
 const strings = t(locale);
@@ -34,7 +34,7 @@ const link = item.href ? { href: item.href, class: 'Overlink block', ...(item.ex
         <h2>{item.title}</h2>
         {item.summary && <p>{item.summary}</p>}
       </div>
-      {item.cover && <Photo photo={item.cover} sizes={COVER_SIZES} class="w-32 lg:w-56 h-auto shrink-0 object-cover" />}
+      {item.cover && <Photo photo={item.cover} sizes={COVER_SIZES} class="w-24 md:w-32 lg:w-56 h-auto shrink-0 object-cover" />}
     </div>
   </Tag>
 </article>

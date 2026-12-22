@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import config from '../astro.config.mjs';
 import Navbar from '../src/components/Navbar.astro';
 import Contact from '../src/components/Contact.astro';
+import FeedSection from '../src/components/sections/FeedSection.astro';
 import NavSection from '../src/components/sections/NavSection.astro';
+import HomeView from '../src/views/HomeView.astro';
+import InfoTitle from '../src/components/Title.astro';
 import NotFound from '../src/components/NotFound.astro';
 import Project from '../src/components/Project.astro';
 import EmbedFacade from '../src/components/EmbedFacade.astro';
@@ -17,7 +20,7 @@ import VideoPage from '../src/views/VideoView.astro';
 import WebsiteListView from '../src/views/WebsiteListView.astro';
 import WebsitePage from '../src/views/WebsiteView.astro';
 import { embedFor } from '../src/lib/embed';
-import type { LetturaView, PhotoItem, PostView, ProfileView, ProjectView, VideoEntryView, WebsiteView } from '../src/lib/mappers';
+import type { FeedItem, LetturaView, PhotoItem, PostView, ProfileView, ProjectView, VideoEntryView, WebsiteView } from '../src/lib/mappers';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -97,6 +100,93 @@ describe('navbar', () => {
     const en = await render(Navbar, { name: 'Ada', locale: 'en', pathname: '/en/photos/x' });
     expect(en).toContain('href="/foto/x"');
     expect(en).toContain('>IT<');
+  });
+});
+
+describe('homepage feed', () => {
+  const cover: PhotoItem = { kind: 'photo', src: 'http://cms/c.jpg', srcset: '', alt: 'Cover', objectPosition: '50% 50%', tags: [] };
+  const base = { id: 1, sortDate: '2026-12-11T00:00:00.000Z', external: false, tags: [] };
+  const items: FeedItem[] = [
+    { ...base, kind: 'websites', title: 'Site', href: '/siti/site', cover },
+    { ...base, kind: 'posts', title: 'Post', href: '/blog/post', language: 'en', otherLanguage: true },
+    { ...base, kind: 'letture', title: 'Essay', href: 'https://example.com/essay', external: true, meta: 'Author' },
+    { ...base, kind: 'letture', title: 'Unlinked', external: true },
+  ];
+
+  it('draws every kind as a bordered card, with alternating covers and no placeholder', async () => {
+    const html = await render(FeedSection, { items, locale: 'it' });
+    const blocks = html.split('<article').slice(1);
+    expect(blocks).toHaveLength(4);
+    for (const block of blocks) expect(block).toContain('Staggered');
+    expect(blocks[0]).toContain('src="http://cms/c.jpg"');
+    expect(blocks[0]).toContain('lg:left-0');
+    expect(blocks[0]).toContain('Sito');
+    expect(blocks[0]).toContain('11 dic 2026');
+    expect(blocks[1]).not.toContain('http://cms/c.jpg');
+    expect(blocks[1]).toContain('lang="en"');
+    expect(blocks[1]).toContain('aria-label="Inglese"');
+  });
+
+  it('links Letture to the original in a new tab, and omits the link when there is none', async () => {
+    const blocks = (await render(FeedSection, { items, locale: 'it' })).split('<article').slice(1);
+    expect(blocks[2]).toMatch(/<a[^>]*href="https:\/\/example.com\/essay"[^>]*target="_blank"[^>]*rel="noopener"/);
+    expect(blocks[2]).toContain('Leggi l');
+    expect(blocks[3]).not.toContain('<a');
+  });
+
+  it('plays the video of a photo series that opens with one', async () => {
+    const video = { kind: 'video' as const, sources: [{ src: 'http://cms/v.mp4', type: 'video/mp4' }], tags: [] };
+    const html = await render(FeedSection, { items: [{ ...base, kind: 'projects', title: 'Clip', href: '/foto/clip', video }], locale: 'it' });
+    expect(html).toContain('http://cms/v.mp4');
+  });
+
+  const video = { kind: 'video' as const, sources: [{ src: 'http://cms/v.mp4', type: 'video/mp4' }], poster: 'http://cms/v.jpg', tags: [] };
+
+  it('tells identical links apart by the title, keeping the visible text', async () => {
+    const html = await render(FeedSection, { items, locale: 'it' });
+    for (const title of ['Site', 'Post']) expect(html).toMatch(new RegExp(`Scopri di più<span class="sr-only"[^>]*> ${title}</span>`));
+    expect(html).toMatch(/originale<span class="sr-only"[^>]*> Essay<\/span>/);
+  });
+
+  it('makes a cover clickable without a second tab stop, and keeps Letture in a new tab', async () => {
+    const [block] = (await render(FeedSection, { items, locale: 'it' })).split('<article').slice(1);
+    expect(block).toMatch(/<a[^>]*href="\/siti\/site"[^>]*tabindex="-1"[^>]*aria-hidden="true"[^>]*data-cover-link/);
+    const external = await render(FeedSection, { items: [{ ...items[2], cover }], locale: 'it' });
+    expect(external.match(/target="_blank"/g)).toHaveLength(2);
+  });
+
+  it('names a cover video after its title and offers to play it', async () => {
+    const html = await render(FeedSection, { items: [{ ...base, kind: 'projects', title: 'Clip', href: '/foto/clip', video }], locale: 'it' });
+    expect(html).toMatch(/<video[^>]*aria-label="Clip"/);
+    expect(html).toContain('data-cover-play');
+  });
+
+  it('loads only the first cover right away', async () => {
+    const withCovers: FeedItem[] = [items[3], { ...items[0], cover }, { ...items[1], cover }];
+    const html = await render(FeedSection, { items: withCovers, locale: 'it' });
+    expect(html.match(/fetchpriority="high"/g)).toHaveLength(1);
+    expect(html.match(/loading="eager"/g)).toHaveLength(1);
+    expect(html.indexOf('loading="eager"')).toBeLessThan(html.indexOf('loading="lazy"'));
+  });
+
+  it('has one h1, no heading in navbar or footer, and no skipped level on the homepage', async () => {
+    const feed: FeedItem[] = [{ ...base, kind: 'projects', title: 'Clip', href: '/foto/clip', video }];
+    const html = await render(HomeView, { locale: 'it', profile: { ...profile, name: 'Ada' }, feed }, '/');
+    expect(html.match(/<h\d/g)).toEqual(['<h1', '<h2', '<h2', '<h2']);
+    expect(html).toMatch(/<h1 class="sr-only"[^>]*>Ada<\/h1>/);
+    // A video cover can't be marked urgent: its poster is preloaded.
+    expect(html).toMatch(/<link rel="preload" href="http:\/\/cms\/v.jpg" as="image" fetchpriority="high"/);
+  });
+
+  it('gives section pages their title as the h1, and leaves it plain on pages with their own', async () => {
+    expect(await render(InfoTitle, { title: 'Foto' })).toContain('<h1');
+    expect(await render(InfoTitle, { title: 'Post', heading: false })).not.toContain('<h1');
+    const page = await render(PostPage, { locale: 'it', post: post({ otherLanguage: false }), profile }, '/blog/meditazioni');
+    expect(page.match(/<h1/g)).toHaveLength(1);
+  });
+
+  it('renders nothing for an empty archive', async () => {
+    expect(await render(FeedSection, { items: [], locale: 'it' })).not.toContain('<section');
   });
 });
 

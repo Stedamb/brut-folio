@@ -21,13 +21,15 @@ export interface Strings {
   website: { kind: Record<'client' | 'personal' | 'side', string>; visit: string; repository: string; stack: string; challenge: string; approach: string; outcome: string };
   letture: { by: string; readOriginal: string };
   lab: { intro: string; open: string; empty: string };
-  home: { getInTouch: string; contacts: string };
+  home: { allPhotos: string; getInTouch: string; contacts: string };
   project: { discoverMore: string; close: string };
   contact: { email: string; phone: string; writeToMe: string; call: string; instagram: string };
   form: { send: string; sending: string; sent: string; required: string; tooFast: string; expired: string; rateLimited: string; failed: string };
   notFound: { message: string; back: string };
   footer: { copyright: string; design: string };
   loader: string;
+  /** The homepage motion switch, the play button of a paused cover and the name of a video in a photo series. */
+  motion: { pause: string; play: string; playCover: string; pauseCover: string; clip: (title: string, position: number) => string };
   videoUnsupported: string;
   portrait: (name: string) => string;
 }
@@ -52,7 +54,7 @@ export const dictionary: Record<Locale, Strings> = {
     },
     letture: { by: 'di', readOriginal: "Leggi l'originale" },
     lab: { intro: 'Esperimenti: idee provate, a volte finite in homepage, a volte rimaste qui.', open: 'Apri', empty: 'Nessun esperimento in corso, per ora.' },
-    home: { getInTouch: 'Contattami', contacts: 'Contatti' },
+    home: { allPhotos: 'Guarda tutte le foto', getInTouch: 'Contattami', contacts: 'Contatti' },
     project: { discoverMore: 'Scopri di più', close: 'Chiudi' },
     contact: { email: 'E-mail', phone: 'Telefono', writeToMe: 'Scrivimi', call: 'Chiama', instagram: 'Instagram' },
     form: {
@@ -68,6 +70,7 @@ export const dictionary: Record<Locale, Strings> = {
     notFound: { message: 'Questa pagina non esiste.', back: 'Torna alla home' },
     footer: { copyright: 'Copyright', design: 'Site design by SD' },
     loader: 'LOADING',
+    motion: { pause: 'Ferma il movimento', play: 'Avvia il movimento', playCover: 'Riproduci', pauseCover: 'Pausa', clip: (title, position) => `Video ${position} della serie ${title}` },
     videoUnsupported: 'Il tuo browser non supporta i video.',
     portrait: (name) => `Ritratto di ${name}`,
   },
@@ -90,7 +93,7 @@ export const dictionary: Record<Locale, Strings> = {
     },
     letture: { by: 'by', readOriginal: 'Read the original' },
     lab: { intro: 'Experiments: ideas tried out, some of which ended up on the homepage, some of which stayed here.', open: 'Open', empty: 'No experiments running, for now.' },
-    home: { getInTouch: 'Get in touch', contacts: 'Contact' },
+    home: { allPhotos: 'See all photos', getInTouch: 'Get in touch', contacts: 'Contact' },
     project: { discoverMore: 'Discover more', close: 'Close' },
     contact: { email: 'E-mail', phone: 'Phone', writeToMe: 'Write to me', call: 'Call', instagram: 'Instagram' },
     form: {
@@ -106,6 +109,7 @@ export const dictionary: Record<Locale, Strings> = {
     notFound: { message: 'This page does not exist.', back: 'Back to home' },
     footer: { copyright: 'Copyright', design: 'Site design by SD' },
     loader: 'LOADING',
+    motion: { pause: 'Pause motion', play: 'Play motion', playCover: 'Play', pauseCover: 'Pause', clip: (title, position) => `Video ${position} from the series ${title}` },
     videoUnsupported: "Your browser doesn't support videos.",
     portrait: (name) => `Portrait of ${name}`,
   },

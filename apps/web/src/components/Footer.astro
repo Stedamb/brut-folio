@@ -10,8 +10,8 @@ const { name, locale } = Astro.props;
 const strings = t(locale);
 ---
 
-<div class="w-full flex justify-between border-t-[1px] px-4 py-2">
-  <h5 class="lg-max:hidden">{name}</h5>
-  <h5>{strings.footer.copyright} © {new Date().getFullYear()}</h5>
-  <h5>{strings.footer.design}</h5>
+<div class="w-full flex justify-between gap-4 border-t-[1px] px-4 py-2">
+  <p class="type-h5 lg-max:hidden">{name}</p>
+  <p class="type-h5">{strings.footer.copyright} © {new Date().getFullYear()}</p>
+  <p class="type-h5">{strings.footer.design}</p>
 </div>

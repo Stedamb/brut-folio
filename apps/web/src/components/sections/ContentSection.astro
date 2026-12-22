@@ -1,0 +1,72 @@
+---
+import MediaItem from '../MediaItem.astro';
+import ArrowLink from '../ArrowLink.astro';
+import LanguageTag from '../LanguageTag.astro';
+import { formatDate, t, type Locale } from '../../lib/i18n';
+import type { FeedItem } from '../../lib/mappers';
+
+interface Props {
+  item: FeedItem;
+  isRight: boolean;
+  locale: Locale;
+  /** This block holds the first cover of the page: load it first. */
+  priority?: boolean;
+}
+
+// One homepage block: a large cover with a bordered card over its edge, on alternating sides.
+// An item without a cover keeps its card, on the same side, in the normal flow.
+const { item, isRight, locale, priority = false } = Astro.props;
+const strings = t(locale);
+const cover = item.video ?? item.cover;
+// A post in the other language marks its text, so screen readers pronounce it right and browsers hyphenate it right.
+const lang = item.otherLanguage ? item.language : undefined;
+const linkLabel = item.kind === 'letture' ? strings.letture.readOriginal : strings.project.discoverMore;
+// The cover is three quarters of a container that stops at 1280px.
+const COVER_SIZES = '(min-width: 1281px) 960px, (min-width: 1024px) calc(75vw - 41px), calc(100vw - 48px)';
+const linkTarget = item.external ? { target: '_blank', rel: 'noopener' } : {};
+---
+
+<article class="ContentSection container-xl lg-max:pb-20 lg:pb-32">
+  <div class="relative flex items-start justify-center flex-col">
+    {
+      cover && (
+        <div class:list={['relative w-full lg:w-3/4', { 'lg:ml-auto': !isRight }]} data-cover>
+          <MediaItem item={cover} locale={locale} class="Video relative w-full object-cover" sizes={COVER_SIZES} label={item.title} priority={priority} />
+          {/* Makes the cover clickable without a second tab stop or a second link for screen readers. */}
+          {item.href && <a class="absolute inset-0" href={item.href} tabindex="-1" aria-hidden="true" data-cover-link {...linkTarget} />}
+          {cover.kind === 'video' && (
+            <button
+              type="button"
+              class:list={['CoverPlay', isRight ? 'left-2' : 'right-2']}
+              data-cover-play
+              data-play={strings.motion.playCover}
+              data-pause={strings.motion.pauseCover}
+            >
+              <span data-cover-label>{strings.motion.playCover}</span>
+              <span class="sr-only">{` ${item.title}`}</span>
+            </button>
+          )}
+        </div>
+      )
+    }
+    <div
+      class:list={[
+        'Staggered flex flex-col w-5/6 mx-auto lg:w-1/3 p-4 lg:p-8 bg-background border border-text',
+        cover
+          ? // Below lg the overlap is fixed, so a tall card never swallows a short cover.
+            ['lg-max:relative lg-max:-mt-12 lg:absolute', isRight ? 'lg:right-0' : 'lg:left-0']
+          : ['relative', isRight ? 'lg:mr-0' : 'lg:ml-0'],
+      ]}
+    >
+      <h2 lang={lang}>{item.title}</h2>
+      <p class="font-secondary uppercase flex flex-wrap gap-x-4 mt-1 mb-2">
+        <span>{strings.kinds[item.kind]}</span>
+        <span>{formatDate(item.sortDate, locale)}</span>
+        {item.meta && <span>{item.meta}</span>}
+        {item.otherLanguage && item.language && <LanguageTag language={item.language} locale={locale} />}
+      </p>
+      {item.summary && <p lang={lang}>{item.summary}</p>}
+      {item.href && <ArrowLink href={item.href} label={linkLabel} context={item.title} class="justify-center ml-auto" {...linkTarget} />}
+    </div>
+  </div>
+</article>

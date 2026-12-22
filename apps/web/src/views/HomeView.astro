@@ -17,11 +17,14 @@ interface Props {
 }
 
 const { locale, profile, feed, preview = false } = Astro.props;
+// A video cover can't be marked as urgent itself, so its poster is preloaded.
+const firstCover = feed.find((item) => item.video ?? item.cover);
 ---
 
-<PageLayout title={t(locale).titles.home} locale={locale} profile={profile} showLoader={!preview} preview={preview}>
+<PageLayout title={t(locale).titles.home} locale={locale} profile={profile} showLoader={!preview} preview={preview} preloadImage={firstCover?.video?.poster}>
   <Header slot="header" hero={profile.hero} marquee={profile.clients} locale={locale} />
   <main>
+    <h1 class="sr-only">{profile.name}</h1>
     <FeedSection items={feed} locale={locale} />
     <NavSection locale={locale} />
   </main>

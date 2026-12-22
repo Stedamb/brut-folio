@@ -1,22 +1,35 @@
-.loader, nav, header, main, footer {
+nav, header, main, footer {
     transition: opacity 0.5s ease;
 }
 
+/* The splash leaves by itself (0.35s on screen, 0.2s fade), with or without scripts. */
 .loader {
     height: 100dvh;
     width: 100dvw;
     position: fixed;
     background-color: var(--background);
-    text-shadow: 0 0 0 #0c2ffb, 0 0 0 #2cfcfd, 0 0 0 #fb203b, 0 0 0 #fefc4b;
-    animation: glow 10s infinite alternate;
-    animation-delay: 200ms;
+    text-shadow: 0 0 0 var(--split-blue), 0 0 0 var(--split-cyan), 0 0 0 var(--split-red), 0 0 0 var(--split-yellow);
+    animation: glow 10s 200ms infinite alternate, loader-out 0.2s ease 0.35s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader {
+        display: none !important;
+    }
+}
+
+@keyframes loader-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 @keyframes glow {
   0% {
-    text-shadow: 0 0 0 #0c2ffb, 0 0 0 #2cfcfd, 0 0 0 #fb203b, 0 0 0 #fefc4b;
+    text-shadow: 0 0 0 var(--split-blue), 0 0 0 var(--split-cyan), 0 0 0 var(--split-red), 0 0 0 var(--split-yellow);
   }
   100% {
-    text-shadow: 0 50vh 0 #0c2ffb, 0 85vh 0 #2cfcfd, 0 -50vh 0 #fb203b, 0 -85vh 0 #fefc4b; 
+    text-shadow: 0 50vh 0 var(--split-blue), 0 85vh 0 var(--split-cyan), 0 -50vh 0 var(--split-red), 0 -85vh 0 var(--split-yellow); 
   }
 }

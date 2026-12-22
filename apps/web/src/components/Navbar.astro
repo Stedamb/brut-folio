@@ -24,18 +24,20 @@ const links = [
 ---
 
 <div class="w-full flex justify-between items-start container-min py-4">
-  <h5><a class="Link-Alt" href={localePath(locale, '/')}>{name}</a></h5>
+  <div class="type-h5"><a class="Link-Alt lg-max:inline-flex lg-max:items-center lg-max:min-h-11 lg-max:-my-2" href={localePath(locale, '/')}>{name}</a></div>
   <!-- Wide screens: everything on one line. -->
   <div class="hidden nav-wide:flex gap-8">
-    {links.map((link) => <h5><a class="Link-Alt" href={link.href}>{link.label}</a></h5>)}
+    {links.map((link) => <div class="type-h5"><a class="Link-Alt" href={link.href}>{link.label}</a></div>)}
     <LanguageSwitch locale={locale} pathname={pathname} />
   </div>
   <!-- Narrow screens: a <details> menu, so the links open and work without JavaScript. -->
   <details class="nav-wide:hidden relative" data-nav-menu>
-    <summary class="cursor-pointer list-none" aria-label={strings.nav.menu}><h5>{strings.nav.menu}</h5></summary>
-    <div class="absolute right-0 top-full z-40 flex flex-col gap-4 py-4 pl-8 bg-background">
-      {links.map((link) => <h5><a class="Link-Alt" href={link.href}>{link.label}</a></h5>)}
-      <LanguageSwitch locale={locale} pathname={pathname} />
+    <summary class="cursor-pointer list-none flex items-center justify-end min-h-11 min-w-11 -my-2" aria-label={strings.nav.menu}>
+      <span class="type-h5">{strings.nav.menu}</span>
+    </summary>
+    <div class="absolute right-0 top-full z-40 flex flex-col py-2 pl-8 bg-background">
+      {links.map((link) => <div class="type-h5"><a class="Link-Alt inline-flex items-center min-h-11" href={link.href}>{link.label}</a></div>)}
+      <LanguageSwitch locale={locale} pathname={pathname} linkClass="inline-flex items-center min-h-11 min-w-11" />
     </div>
   </details>
 </div>

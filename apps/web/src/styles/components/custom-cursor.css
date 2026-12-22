@@ -30,12 +30,12 @@
         height: 26px;
 
         &.play {
-            border-color: transparent transparent transparent #202020;
+            border-color: transparent transparent transparent var(--cursor-icon);
             border-width: 13px 0 13px 26px;
         }
 
         &.pause {
-            border-color: transparent transparent transparent #202020;
+            border-color: transparent transparent transparent var(--cursor-icon);
             border-style: double;
             border-width: 0 0 0 20px;
         }

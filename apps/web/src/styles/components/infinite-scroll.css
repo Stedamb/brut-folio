@@ -16,10 +16,15 @@
     }
 }
 
+/* Reduced motion keeps the row still unless the visitor asked for motion; the pause button holds it where it is. */
 @media (prefers-reduced-motion: reduce) {
-    .text-container {
+    html:not([data-motion='playing']) .text-container {
         animation: none;
     }
+}
+
+html[data-motion='paused'] .text-container {
+    animation-play-state: paused;
 }
 
 .scrolling-text {

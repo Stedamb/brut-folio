@@ -46,18 +46,33 @@
     --accent: #0055ff;
     --shadow: #eeeeee;
 
+    /* The colour split of the link hover and the splash. */
+    --split-blue: #0c2ffb;
+    --split-cyan: #2cfcfd;
+    --split-red: #fb203b;
+    --split-yellow: #fefc4b;
+    --cursor-icon: #202020;
+
     color: var(--text);
     background-color: var(--background);
 
     /* How far a box title (.Box-Title) hangs below the top border of its box. */
     --box-title-overlap: calc(0.75rem + 2px);
 
-    /* Fonts */
-    font-size: 12px !important;
+    /* Phones have a larger root but the same box titles, so the border still crosses them low down. */
+    @media (max-width: 767px) {
+        --box-title-overlap: calc(0.5625rem + 2px);
+    }
+
+    /* Fonts. Percentages of the reader's browser setting: 16px on phones and 18px from 768px by default. */
+    font-size: 100%;
 
     @media screen and (min-width: 768px) {
-        font-size: 18px !important;
+        font-size: 112.5%;
     }
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--text) var(--background);
 
     font-synthesis: none;
     text-rendering: optimizeLegibility;
@@ -66,8 +81,20 @@
     -webkit-text-size-adjust: 100%;
 }
 
-::-webkit-scrollbar {
-    display: none;
+/* Browsers without the standard scrollbar properties. */
+@supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--background);
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--text);
+    }
 }
 
 body {

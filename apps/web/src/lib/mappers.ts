@@ -301,7 +301,7 @@ export function mapLettura(doc: Letture): LetturaView {
 
 // --- Section rows and the homepage feed -----------------------------------------
 
-/** What ItemCard shows: one shape for every kind, in section lists and in the feed. */
+/** One shape for every kind: ItemCard shows it in section lists, ContentSection in the homepage feed. */
 export interface FeedItem {
   kind: ContentCollection;
   id: number | string;
@@ -313,6 +313,8 @@ export interface FeedItem {
   /** The link leaves the site. */
   external: boolean;
   cover?: PhotoItem;
+  /** The moving cover of a photo series that opens with a video. Only the homepage plays it. */
+  video?: VideoItem;
   /** A line under the title: a summary, an excerpt or a note. */
   summary?: string;
   /** A short text next to the date: a period, a place or the author. */
@@ -333,6 +335,7 @@ export const projectItem = (project: ProjectView, locale: Locale): FeedItem => (
   href: sectionPath('projects', locale, project.slug),
   external: false,
   cover: project.cover?.kind === 'photo' ? project.cover : undefined,
+  video: project.cover?.kind === 'video' ? project.cover : undefined,
   summary: project.preview || undefined,
   meta: project.date || undefined,
   tags: project.cover?.tags ?? [],

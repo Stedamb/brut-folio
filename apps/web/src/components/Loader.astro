@@ -8,36 +8,25 @@ interface Props {
 // localStorage key marking that the splash screen has already been shown once.
 const SEEN_KEY = 'splash-seen';
 const { locale } = Astro.props;
-// The is:inline check sits right after the markup so it runs before first paint:
-// returning visitors never see the splash, not even for a frame.
+// The CSS (loader.css) takes the splash away on its own after half a second, so it can't stay if scripts fail.
+// The is:inline check sits right after the markup so it runs before first paint: returning visitors and
+// reduced motion never see the splash, not even for a frame.
 ---
 
 <div class="loader w-screen h-screen flex items-center justify-center z-50" data-loader={SEEN_KEY}>
-  <h3>{t(locale).loader}</h3>
+  <p class="type-h3">{t(locale).loader}</p>
 </div>
 
 <script is:inline>
   (() => {
     const loader = document.querySelector('[data-loader]');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return loader.remove();
     try {
-      if (localStorage.getItem(loader.dataset.loader)) loader.remove();
+      if (localStorage.getItem(loader.dataset.loader)) return loader.remove();
+      localStorage.setItem(loader.dataset.loader, '1');
     } catch {
-      // Storage unavailable (private mode, blocked cookies): just show the splash.
+      // Storage unavailable (private mode, blocked cookies): the splash shows again next time.
     }
+    loader.addEventListener('animationend', (event) => event.animationName === 'loader-out' && loader.remove());
   })();
-</script>
-
-<script>
-  const loader = document.querySelector<HTMLElement>('[data-loader]');
-  if (loader) {
-    try {
-      localStorage.setItem(loader.dataset.loader!, '1');
-    } catch {
-      // Storage unavailable: the splash will show again next time, which is harmless.
-    }
-
-    // Fade out, then take it out of the layout once the opacity transition has finished.
-    setTimeout(() => loader.classList.add('hide'), 1500);
-    setTimeout(() => loader.classList.replace('flex', 'hidden'), 2100);
-  }
 </script>

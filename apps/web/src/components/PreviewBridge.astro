@@ -17,12 +17,14 @@ const { cmsUrl } = Astro.props;
   import { initLazyVideos } from '../scripts/lazy-video';
   import { startLivePreview } from '../scripts/live-preview';
   import { initMarquee } from '../scripts/marquee';
+  import { initMotionControl } from '../scripts/motion';
 
   const cmsUrl = document.querySelector<HTMLElement>('[data-live-preview]')?.dataset.cmsUrl;
   if (cmsUrl) {
     startLivePreview({
       cmsUrl,
       afterSwap: () => {
+        initMotionControl();
         initLazyVideos();
         initAsciiHero();
         initHeroVideo();

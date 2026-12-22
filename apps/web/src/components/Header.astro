@@ -3,7 +3,7 @@ import LazyVideo from './LazyVideo.astro';
 import Photo from './Photo.astro';
 import MovingText from './sections/MovingText.astro';
 import type { MediaItem } from '../lib/mappers';
-import type { Locale } from '../lib/i18n';
+import { t, type Locale } from '../lib/i18n';
 
 interface Props {
   hero?: MediaItem;
@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { hero, marquee, locale } = Astro.props;
+const strings = t(locale).motion;
 ---
 
 <div>
@@ -35,13 +36,26 @@ const { hero, marquee, locale } = Astro.props;
       }
     </div>
   </div>
-  <MovingText items={marquee} />
+  <div class="relative">
+    <MovingText items={marquee} />
+    <!-- Pauses the skyline, the marquee and the cover videos together. Shown by the script. -->
+    <button
+      type="button"
+      class="absolute right-6 top-2 min-h-11 font-secondary uppercase text-sm underline-offset-4 cursor-pointer hover:underline focus-visible:underline"
+      data-motion-toggle
+      data-pause={strings.pause}
+      data-play={strings.play}
+      hidden
+    >{strings.pause}</button>
+  </div>
 </div>
 
 <script>
   import { initAsciiHero } from '../scripts/ascii-hero';
   import { initHeroVideo } from '../scripts/hero-video';
+  import { initMotionControl } from '../scripts/motion';
 
+  initMotionControl();
   initAsciiHero();
   initHeroVideo();
 </script>
