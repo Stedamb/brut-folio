@@ -22,6 +22,8 @@ catalog:
 # A fresh resolve picks the 2.0.0-beta runtime, which breaks @astrojs/check
 # (wasm bindings pin @emnapi/core 1.x). Keep the stable release.
 overrides:
+  domutils: ^4.1.0 # css-select asks for 3, every 3 release is affected
+  hono: ^4.13.26 # @modelcontextprotocol/sdk, until the parents update
   "@emnapi/runtime": 1.11.3
   # Security fixes for transitive dependencies (Dependabot), until the parents update.
   dompurify: 3.5.1 # monaco-editor pins 3.4.15
